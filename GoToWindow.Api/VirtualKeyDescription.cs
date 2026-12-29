@@ -43,8 +43,8 @@ namespace GoToWindow.Api
 			if (scanCode == 0)
 				return UnnamedKey;
 
-			var sb = new StringBuilder();
-			var length = GetKeyNameText(((uint)scanCode) << 16, sb, 256);
+			var sb = new StringBuilder(256);
+			var length = GetKeyNameText(((uint)scanCode) << 16, sb, sb.Capacity);
 			if (length > 0)
 				return sb.ToString();
 

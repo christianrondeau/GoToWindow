@@ -40,6 +40,7 @@ namespace GoToWindow.Plugins.Core.ViewModel
 		public void SetError(string message)
 		{
 			Error = message;
+			OnPropertyChanged("Error");
 		}
 
 		private BitmapFrame LoadIcon()

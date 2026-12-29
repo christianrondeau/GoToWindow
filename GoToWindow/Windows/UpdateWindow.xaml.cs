@@ -1,4 +1,5 @@
 ﻿using System.Windows;
+using GoToWindow.Themes;
 
 namespace GoToWindow.Windows
 {
@@ -6,6 +7,7 @@ namespace GoToWindow.Windows
 	{
 		public UpdateWindow()
 		{
+			Theme.Apply();
 			InitializeComponent();
 		}
 

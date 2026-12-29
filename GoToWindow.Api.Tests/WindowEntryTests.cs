@@ -16,6 +16,8 @@ namespace GoToWindow.Api.Tests
 				{
 					var window2 = WindowEntryFactory.Create(app2.Process.MainWindowHandle);
 
+					window2.Focus();
+
 					Assert.IsFalse(window1.IsForeground());
 					Assert.IsTrue(window2.IsForeground());
 
@@ -23,10 +25,7 @@ namespace GoToWindow.Api.Tests
 
 					Assert.IsTrue(window1.IsForeground());
 				}
-				
 			}
-
-			Assert.IsTrue(true, "This test just ensures the code doesn't crash");
 		}
 
 		[TestMethod]

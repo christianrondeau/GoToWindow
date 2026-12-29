@@ -1,8 +1,12 @@
 Set-StrictMode -version Latest
 $ErrorActionPreference = "Stop"
 
-Write-Host "Cleaning up Squirrel installs..." -ForegroundColor Green
+$UpdateExe = "$env:LOCALAPPDATA\GoToWindow\Update.exe"
 
-Remove-Item "$env:LOCALAPPDATA\GoToWindow" -Force -Recurse
-
-Write-Host "Cleaning up complete" -ForegroundColor Green
+If (Test-Path $UpdateExe) {
+	Write-Host "Uninstalling GoToWindow..." -ForegroundColor Green
+	Start-Process $UpdateExe -ArgumentList "uninstall", "--silent" -Wait
+	Write-Host "Uninstall complete" -ForegroundColor Green
+} Else {
+	Write-Host "GoToWindow is not installed" -ForegroundColor Green
+}

@@ -6,7 +6,7 @@ using System.Windows.Interop;
 using GoToWindow.Api;
 using GoToWindow.Extensibility;
 using GoToWindow.Properties;
-using GoToWindow.Squirrel;
+using GoToWindow.Updates;
 using GoToWindow.ViewModels;
 using log4net;
 
@@ -231,7 +231,7 @@ namespace GoToWindow.Windows
 
 		private void UpdateButton_OnClick(object sender, RoutedEventArgs e)
 		{
-			SquirrelUpdater.ShowUpdateWindow();
+			AppUpdater.ShowUpdateWindow();
 		}
 	}
 }

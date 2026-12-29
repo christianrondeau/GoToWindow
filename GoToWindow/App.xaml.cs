@@ -1,12 +1,9 @@
 ﻿using System;
-using System.Linq;
-using System.Reflection;
 using System.Threading;
 using System.Windows;
-using System.Windows.Input;
 using GoToWindow.Components;
 using log4net;
-using GoToWindow.Squirrel;
+using GoToWindow.Updates;
 using GoToWindow.Windows;
 using GoToWindow.Api;
 using GoToWindow.ViewModels;
@@ -23,20 +20,6 @@ namespace GoToWindow
 
 		private void Application_Startup(object sender, StartupEventArgs e)
 		{
-			var isFirstRun = false;
-			if(e.Args.Any() && e.Args[0].StartsWith("--squirrel"))
-			{
-				var cliHandler = new SquirrelCommandLineArgumentsHandler();
-				if (cliHandler.HandleSquirrelArguments(e.Args))
-				{
-					Log.Info("Handled Squirrel arguments. Shutting down.");
-					Current.Shutdown(1);
-					return;
-				}
-
-				isFirstRun = cliHandler.IsFirstRun;
-			}
-
 			if (!WaitForOtherInstancesToShutDown())
 			{
 				MessageBox.Show(
@@ -50,9 +33,6 @@ namespace GoToWindow
 				Current.Shutdown(1);
 				return;
 			}
-
-			// http://stackoverflow.com/questions/14635862/exception-occurs-while-pressing-a-button-on-touchscreen-using-a-stylus-or-a-fing
-			DisableWpfTabletSupport();
 
 			_context = new GoToWindowContext();
 			
@@ -68,9 +48,9 @@ namespace GoToWindow
 			else
 				Log.WarnFormat("Application started with invalid shortcut. Shortcut is '{0}', reason: {1}", GoToWindow.Properties.Settings.Default.OpenShortcut, shortcut.InvalidReason);
 
-			if (isFirstRun)
+			if (Program.IsFirstRun)
 			{
-				Log.Info("Squirrel: First run");
+				Log.Info("First run");
 				Dispatcher.InvokeAsync(() =>
 				{
 					new FirstRunWindow(_context) {DataContext = new FirstRunViewModel()}.Show();
@@ -81,7 +61,7 @@ namespace GoToWindow
 				_menu.ShowStartupTooltip();
 			}
 
-			SquirrelContext.AcquireUpdater().CheckForUpdates(_context.UpdateAvailable, null);
+			AppUpdater.Instance.CheckForUpdates(_context.UpdateAvailable, null);
 		}
 
 		private bool WaitForOtherInstancesToShutDown()
@@ -103,8 +83,6 @@ namespace GoToWindow
 
 		private void Application_Exit(object sender, ExitEventArgs e)
 		{
-			SquirrelContext.Dispose();
-
 			if (_menu != null)
 			{
 				_menu.Dispose();
@@ -144,31 +122,6 @@ namespace GoToWindow
 			MessageBox.Show("An error occured. Go To Window will shut down. Error details are available in GoToWindow.log.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
 			e.Handled = true;
 			Current.Shutdown((int)ExitCodes.UnhandledError);
-		}
-
-		public static void DisableWpfTabletSupport()
-		{
-			var devices = Tablet.TabletDevices;
-
-			if (devices.Count <= 0) return;
-			
-			var inputManagerType = typeof(InputManager);
-
-			// Call the StylusLogic method on the InputManager.Current instance.
-			var stylusLogic = inputManagerType.InvokeMember("StylusLogic",
-				BindingFlags.GetProperty | BindingFlags.Instance | BindingFlags.NonPublic,
-				null, InputManager.Current, null);
-
-			if (stylusLogic == null) return;
-
-			var stylusLogicType = stylusLogic.GetType();
-
-			while (devices.Count > 0)
-			{
-				stylusLogicType.InvokeMember("OnTabletRemoved",
-					BindingFlags.InvokeMethod | BindingFlags.Instance | BindingFlags.NonPublic,
-					null, stylusLogic, new object[] {(uint) 0});
-			}
 		}
 	}
 }

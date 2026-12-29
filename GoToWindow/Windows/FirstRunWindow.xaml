@@ -9,6 +9,7 @@
 		Height="300" Width="440"
         AllowsTransparency="True"
 		Background="Transparent"
+		Foreground="{DynamicResource GoToWindow.TextBrush}"
 		Icon="/GoToWindow;component/Resources/AppIcon.ico"
 		WindowStyle="None"
 		WindowStartupLocation="CenterScreen"
@@ -18,12 +19,12 @@
 			<Setter Property="Template">
 				<Setter.Value>
 					<ControlTemplate TargetType="{x:Type Button}">
-						<Border x:Name="RoundButtonBorder" CornerRadius="16" Margin="0" BorderThickness="0" Background="LightGray" Padding="8">
+						<Border x:Name="RoundButtonBorder" CornerRadius="16" Margin="0" BorderThickness="0" Background="{DynamicResource GoToWindow.ButtonBrush}" Padding="8">
 							<ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" ContentSource="Content" TextBlock.FontSize="12" />
 						</Border>
 						<ControlTemplate.Triggers>
 							<Trigger Property="IsMouseOver" Value="True">
-								<Setter TargetName="RoundButtonBorder" Property="Background" Value="DarkGray"/>
+								<Setter TargetName="RoundButtonBorder" Property="Background" Value="{DynamicResource GoToWindow.ButtonHoverBrush}"/>
 							</Trigger>
 						</ControlTemplate.Triggers>
 					</ControlTemplate>
@@ -32,7 +33,7 @@
 		</Style>
 	</Window.Resources>
 	<Grid Margin="16">
-		<Border Grid.Row="0" BorderThickness="0" CornerRadius="24" Background="White">
+		<Border Grid.Row="0" BorderThickness="0" CornerRadius="24" Background="{DynamicResource GoToWindow.BackgroundBrush}">
 			<Border.Effect>
 				<DropShadowEffect ShadowDepth="2" BlurRadius="16" Direction="-75" Opacity="0.8" />
 			</Border.Effect>
@@ -44,7 +45,7 @@
 						</Style>
 					</StackPanel.Resources>
 					<TextBlock TextAlignment="Center" FontSize="22" FontWeight="Bold" Margin="0,16,0,0">Go To Window</TextBlock>
-					<TextBlock TextAlignment="Center" FontStyle="Italic" Foreground="Gray" Margin="0,4,0,16">Installation complete!</TextBlock>
+					<TextBlock TextAlignment="Center" FontStyle="Italic" Foreground="{DynamicResource GoToWindow.SecondaryTextBrush}" Margin="0,4,0,16">Installation complete!</TextBlock>
 					<TextBlock HorizontalAlignment="Left">
 							<Span>Press</Span>
 							<Run Text="{Binding ShortcutDescription, Mode=OneWay}" FontWeight="Bold" />

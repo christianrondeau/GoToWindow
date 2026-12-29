@@ -13,6 +13,7 @@
         WindowStartupLocation="Manual"
         AllowsTransparency="True"
         Background="Transparent"
+        Foreground="{DynamicResource GoToWindow.TextBrush}"
         WindowStyle="None"
         Icon="/GoToWindow;component/Resources/AppIcon.ico"
         Topmost="True"
@@ -29,12 +30,12 @@
 			<Setter Property="Template">
 				<Setter.Value>
 					<ControlTemplate TargetType="{x:Type Button}">
-						<Border x:Name="RoundButtonBorder" CornerRadius="22" Margin="0" BorderThickness="0" Background="LightGray" Padding="8">
+						<Border x:Name="RoundButtonBorder" CornerRadius="22" Margin="0" BorderThickness="0" Background="{DynamicResource GoToWindow.ButtonBrush}" Padding="8">
 							<ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" ContentSource="Content" TextBlock.FontSize="12" />
 						</Border>
 						<ControlTemplate.Triggers>
 							<Trigger Property="IsMouseOver" Value="True">
-								<Setter TargetName="RoundButtonBorder" Property="Background" Value="DarkGray"/>
+								<Setter TargetName="RoundButtonBorder" Property="Background" Value="{DynamicResource GoToWindow.ButtonHoverBrush}"/>
 							</Trigger>
 						</ControlTemplate.Triggers>
 					</ControlTemplate>
@@ -103,7 +104,7 @@
 		<Grid Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,38,0" Visibility="{Binding UpdateAvailable, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource BooleanToVisibilityConverter}}">
 			<Button Name="UpdateButton" Style="{StaticResource TabButton}" Cursor="Hand" Click="UpdateButton_OnClick">An update is available!</Button>
 		</Grid>
-		<Border Grid.Row="1" BorderThickness="0" CornerRadius="24" Background="White" Cursor="IBeam" MouseDown="SearchBox_MouseDown">
+		<Border Grid.Row="1" BorderThickness="0" CornerRadius="24" Background="{DynamicResource GoToWindow.BackgroundBrush}" Cursor="IBeam" MouseDown="SearchBox_MouseDown">
 			<Border.Effect>
 				<DropShadowEffect ShadowDepth="2" BlurRadius="16" Direction="-75" Opacity="0.8" />
 			</Border.Effect>
@@ -114,6 +115,8 @@
 				</Grid.ColumnDefinitions>
 				<Viewbox Grid.Column="0" Stretch="Uniform" HorizontalAlignment="Left" Margin="32, 0, 32, 0">
 					<TextBox Margin="4" Name="SearchTextBox"
+                             Foreground="{DynamicResource GoToWindow.TextBrush}"
+                             CaretBrush="{DynamicResource GoToWindow.TextBrush}"
                              Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                              TextChanged="SearchTextBox_TextChanged"
                              PreviewKeyDown="SearchTextBox_PreviewKeyDown">
@@ -129,7 +132,7 @@
 				</Button>
 			</Grid>
 		</Border>
-		<Border Grid.Row="2" BorderThickness="0" Background="White" Margin="0, 14, 0, 0">
+		<Border Grid.Row="2" BorderThickness="0" Background="{DynamicResource GoToWindow.BackgroundBrush}" Margin="0, 14, 0, 0">
 			<Border.Effect>
 				<DropShadowEffect ShadowDepth="2" BlurRadius="16" Direction="-75" Opacity="0.8" />
 			</Border.Effect>
@@ -139,6 +142,8 @@
                       MouseDoubleClick="WindowsListView_MouseDoubleClick"
                       PreviewKeyDown="WindowsListView_PreviewKeyDown"
                       BorderBrush="Transparent"
+                      Background="Transparent"
+                      Foreground="{DynamicResource GoToWindow.TextBrush}"
                       MaxHeight="{Binding Path=AvailableWindowHeight}"
 					  Visibility="{Binding IsLoading, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource InvertAndVisibilityConverter}}"
                       ItemsSource="{Binding Windows.View}"
@@ -151,7 +156,7 @@
 									<Setter.Value>
 										<ControlTemplate TargetType="ListView">
 											<Grid Height="48">
-												<TextBlock Margin="16" HorizontalAlignment="Left" VerticalAlignment="Center" Foreground="Gray">No results</TextBlock>
+												<TextBlock Margin="16" HorizontalAlignment="Left" VerticalAlignment="Center" Foreground="{DynamicResource GoToWindow.SecondaryTextBrush}">No results</TextBlock>
 											</Grid>
 										</ControlTemplate>
 									</Setter.Value>

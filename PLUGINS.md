@@ -14,9 +14,9 @@ If you think your extension should be part of GoToWindow's core, or if you need 
 
 ### Writing your first plugin
 
-Create a `C# 4.0` project. We suggest the convention `GoToWindow.Plugins.YourPlugin` for the project name, to clearly see the difference between plug-ins and dependencies.
+Create a `net11.0-windows` class library, with `<UseWPF>true</UseWPF>`. Plug-ins built for the .NET Framework (GoToWindow 0.7.4 and lower) must be rebuilt. We suggest the convention `GoToWindow.Plugins.YourPlugin` for the project name, to clearly see the difference between plug-ins and dependencies.
 
-Next, Reference `System.ComponentModel.Composition` (from [MEF](http://msdn.microsoft.com/en-CA/library/dd460648(v=vs.110).aspx)) and `GoToWindow.Extensibility` (from GoToWindow's install directory).
+Next, reference the `System.ComponentModel.Composition` NuGet package ([MEF](https://learn.microsoft.com/dotnet/framework/mef/)) and `GoToWindow.Extensibility` (from GoToWindow's install directory).
 
 Implement `IGoToWindowPlugin`, and add an `Export` attribute to your class so GoToWindow can discover it. Here is an example class:
 
@@ -70,6 +70,8 @@ Since you have access to the previous plugins list in BuildList, you can modify 
 
 If you want to add new entries, but still use GoToWindow's existing display, you can extend the basic search results. Note that to use the `BasicListEntry` view, your search result must implement `IBasicSearchResult`.
 
+If your search result does not extend `SearchResultBase`, it must implement `INotifyPropertyChanged`, even if its properties never change. Otherwise WPF keeps it in memory, along with the window, every time the list is opened.
+
 
     public class CustomSearchResult : SearchResultBase, IBasicSearchResult, ISearchResult
     {
@@ -105,6 +107,10 @@ If you want to add new entries, but still use GoToWindow's existing display, you
             return IsShown(searchQuery, Process, Title);
         }
     }
+
+### Dark mode
+
+The existing views follow the Windows light or dark mode. In your own views, use the same colors with `DynamicResource`, e.g. `Foreground="{DynamicResource GoToWindow.SecondaryTextBrush}"`. They are all listed in `GoToWindow/Themes/Light.xaml`.
 
 ### Debugging
 

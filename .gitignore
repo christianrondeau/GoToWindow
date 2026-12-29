@@ -28,3 +28,5 @@ _ReSharper*/
 packages/
 .vs/
 .idea/
+
+artifacts/

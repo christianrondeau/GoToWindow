@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Linq;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using GoToWindow.Api;
 using GoToWindow.Properties;
+using GoToWindow.Themes;
 using GoToWindow.ViewModels;
 using GoToWindow.Windows;
 using log4net;
@@ -34,6 +34,7 @@ namespace GoToWindow
 		private IWindowEntry _mainWindowEntry;
 		private MainViewModel _mainViewModel;
 		private KeyboardHook _hooks;
+		private bool _updateAvailable;
 
 		public IGoToWindowPluginsContainer PluginsContainer { get; private set; }
 
@@ -41,7 +42,10 @@ namespace GoToWindow
 
 		public void UpdateAvailable(string version)
 		{
-			_mainViewModel.UpdateAvailable = !string.IsNullOrEmpty(version);
+			_updateAvailable = !string.IsNullOrEmpty(version);
+
+			if (_mainViewModel != null)
+				_mainViewModel.UpdateAvailable = _updateAvailable;
 		}
 
 		public void Init()
@@ -62,7 +66,9 @@ namespace GoToWindow
 					return;
 				}
 
-				_mainViewModel = new MainViewModel();
+				Theme.Apply();
+
+				_mainViewModel = new MainViewModel { UpdateAvailable = _updateAvailable };
 
 				SetAvailableWindowSize(SystemParameters.PrimaryScreenWidth, SystemParameters.PrimaryScreenHeight);
 
@@ -129,9 +135,14 @@ namespace GoToWindow
 					return;
 				}
 
+				// Closing the window deactivates it, which calls this method again
+				_mainWindow = null;
+				_mainViewModel = null;
+				_mainWindowEntry = null;
+
 				try
 				{
-					_mainWindow.Close();
+					target.Close();
 					Log.Debug("Window Hidden");
 				}
 				catch (InvalidOperationException exc)
@@ -143,10 +154,17 @@ namespace GoToWindow
 					Log.Error("Failed hiding window.", exc);
 				}
 
-				_mainWindow = null;
-				_mainViewModel = null;
-				_mainWindowEntry = null;
+				Application.Current.Dispatcher.InvokeAsync(ReleaseMemory, DispatcherPriority.ApplicationIdle);
 			}
+		}
+
+		/// <summary>
+		/// The application mostly waits in the background, so give the memory back once the window is closed
+		/// </summary>
+		private void ReleaseMemory()
+		{
+			if (_mainWindow == null)
+				GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
 		}
 
 		public void EnableKeyboardHook(KeyboardShortcut shortcut)
@@ -200,25 +218,17 @@ namespace GoToWindow
 					Log.Error("Failed LoadViewModel.", exc);
 				}
 
-				Application.Current.Dispatcher.InvokeAsync(EnsureWindowIsForeground, DispatcherPriority.Background);
+				Application.Current.Dispatcher.InvokeAsync(HideWindowIfNotForeground, DispatcherPriority.Background);
 			}
 		}
 
-		private async void EnsureWindowIsForeground()
+		/// <summary>
+		/// Losing the focus later on is handled by the window's Deactivated event
+		/// </summary>
+		private void HideWindowIfNotForeground()
 		{
-			for (var i = 0; i < 100; i++)
-			{
-				await Task.Delay(10);
-
-				if (_mainWindow == null) return;
-				if (HideWindowIfNotForeground()) return;
-			}
-		}
-
-		private bool HideWindowIfNotForeground()
-		{
-			if (_mainWindowEntry?.IsForeground() ?? false)
-				return false;
+			if (_mainWindowEntry == null || _mainWindowEntry.IsForeground())
+				return;
 
 #if(DEBUG)
 			var foregroundWindow = WindowEntryFactory.Create(WindowToForeground.GetForegroundWindow());
@@ -226,7 +236,6 @@ namespace GoToWindow
 #endif
 
 			Hide(false);
-			return true;
 		}
 
 		private void HandleShortcut()

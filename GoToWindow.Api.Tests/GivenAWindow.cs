@@ -17,8 +17,11 @@ namespace GoToWindow.Api.Tests
 		public Process Process { get; }
 		public string Executable { get; }
 
+		private readonly string _title;
+
 		public GivenAnApp(string title)
 		{
+			_title = title;
 			Executable = GetResourcePath("GoToWindow.FakeApp.exe");
 			const string processName = "GoToWindow.FakeApp";
 
@@ -34,7 +37,8 @@ namespace GoToWindow.Api.Tests
 			if (!Process.Start())
 				throw new Exception("Could not start fake app");
 
-			Thread.Sleep(1000); //TODO: Instead wait for some console output
+			if (!SpinWait.SpinUntil(IsWindowReady, TimeSpan.FromSeconds(10)))
+				throw new Exception("The fake app window did not show up");
 
 			ExpectedWindow = new WindowEntry
 			{
@@ -43,6 +47,13 @@ namespace GoToWindow.Api.Tests
 				ProcessName = processName,
 				HWnd = Process.MainWindowHandle
 			};
+		}
+
+		private bool IsWindowReady()
+		{
+			Thread.Sleep(20);
+			Process.Refresh();
+			return Process.MainWindowHandle != IntPtr.Zero && Process.MainWindowTitle == _title;
 		}
 
 		public void Dispose()

@@ -1,17 +1,12 @@
 using System;
-using System.ComponentModel;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 
 namespace GoToWindow.Extensibility.ViewModel
 {
-	public class ErrorResult : SearchResultBase, IBasicSearchResult, INotifyPropertyChanged
+	public class ErrorResult : SearchResultBase, IBasicSearchResult
 	{
 		private readonly Exception _exc;
-
-#pragma warning disable 67
-		public event PropertyChangedEventHandler PropertyChanged;
-#pragma warning restore 67
 
 		public ErrorResult(string message, Exception exc, Func<UserControl> viewCtor)
 			: base(viewCtor)

@@ -9,6 +9,12 @@
              Activated="Application_Activated"
              DispatcherUnhandledException="Application_DispatcherUnhandledException">
     <Application.Resources>
-        <properties:Settings x:Key="Settings" />
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- Replaced by Theme.cs -->
+                <ResourceDictionary Source="/GoToWindow;component/Themes/Light.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <properties:Settings x:Key="Settings" />
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

@@ -29,10 +29,10 @@ namespace GoToWindow.Api
 		}
 		// ReSharper restore InconsistentNaming
 
-		[DllImport("kernel32.dll")]
-		private static extern bool QueryFullProcessImageName(IntPtr hprocess, int dwFlags, StringBuilder lpExeName, out int size);
+		[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+		private static extern bool QueryFullProcessImageName(IntPtr hprocess, int dwFlags, StringBuilder lpExeName, ref int size);
 
-		[DllImport("kernel32.dll")]
+		[DllImport("kernel32.dll", SetLastError = true)]
 		private static extern IntPtr OpenProcess(ProcessAccessFlags dwDesiredAccess, bool bInheritHandle, int dwProcessId);
 
 		[DllImport("kernel32.dll", SetLastError = true)]
@@ -67,7 +67,8 @@ namespace GoToWindow.Api
 
 			try
 			{
-				if (QueryFullProcessImageName(hprocess, 0, buffer, out _))
+				var size = buffer.Capacity;
+				if (QueryFullProcessImageName(hprocess, 0, buffer, ref size))
 				{
 					return buffer.ToString();
 				}

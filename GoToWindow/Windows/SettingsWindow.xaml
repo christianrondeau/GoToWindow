@@ -10,6 +10,7 @@
 	Icon="/GoToWindow;component/Resources/AppIcon.ico"
 	WindowStartupLocation="CenterScreen"
 	WindowStyle="ToolWindow"
+	ThemeMode="System"
 	SizeToContent="Manual"
 	Width="720" Height="350"
 	MinWidth="500" MinHeight="250"
@@ -59,7 +60,7 @@
 							<Span>* You currently run the latest version.</Span>
 						</TextBlock>
 
-						<TextBlock HorizontalAlignment="Left" TextWrapping="Wrap" VerticalAlignment="Top" FontWeight="Bold" Foreground="Red" Visibility="{Binding Path=UpdateAvailable, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=Error, UpdateSourceTrigger=PropertyChanged}">
+						<TextBlock HorizontalAlignment="Left" TextWrapping="Wrap" VerticalAlignment="Top" FontWeight="Bold" Foreground="{DynamicResource GoToWindow.ErrorBrush}" Visibility="{Binding Path=UpdateAvailable, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=Error, UpdateSourceTrigger=PropertyChanged}">
 							<Span>* There was an error trying to get available updates.</Span>
 						</TextBlock>
 
@@ -70,7 +71,7 @@
 							<Hyperlink NavigateUri="http://christianrondeau.github.io/GoToWindow" RequestNavigate="UpdateNow_RequestNavigate">Update Now</Hyperlink>
 						</TextBlock>
 
-						<TextBlock x:Name="NoElevatedPrivilegesWarning" Visibility="{Binding Path=NoElevatedPrivilegesWarning, Converter={StaticResource BooleanToVisibilityConverter}}" Foreground="Red" TextWrapping="Wrap">
+						<TextBlock x:Name="NoElevatedPrivilegesWarning" Visibility="{Binding Path=NoElevatedPrivilegesWarning, Converter={StaticResource BooleanToVisibilityConverter}}" Foreground="{DynamicResource GoToWindow.ErrorBrush}" TextWrapping="Wrap">
 							<Span FontWeight="Bold">Go To Window is currently not running with administrative privileges (Run as Administrator).</Span>
 							<LineBreak />
 							<Span>Alt + Tab will not work when the current window runs with elevated privileges.</Span>
@@ -101,23 +102,23 @@
 					<TextBlock Grid.Row="0" Margin="8" FontWeight="Bold">General Go To Window settings</TextBlock>
 
 					<StackPanel Grid.Row="1" Orientation="Vertical" VerticalAlignment="Top">
-						<StackPanel Orientation="Horizontal" Height="28">
-							<Label Content="Shortcut:" Width="Auto" Height="Auto"/>
+						<StackPanel Orientation="Horizontal">
+							<Label Content="Shortcut:" VerticalAlignment="Center" />
 							<ComboBox Margin="2" Width="Auto" x:Name="ShortcutControlKey1" SelectedValuePath="Tag"  SelectedValue="{Binding ShortcutControlKey, UpdateSourceTrigger=PropertyChanged}">
 								<ComboBoxItem Tag="LCtrl">Left Ctrl</ComboBoxItem>
 								<ComboBoxItem Tag="LAlt">Left Alt</ComboBoxItem>
 								<ComboBoxItem Tag="LWin">Left Win</ComboBoxItem>
 							</ComboBox>
 
-							<TextBox Margin="2" x:Name="ShortcutKey" PreviewKeyDown="ShortcutKey_OnPreviewKeyDown" Text="{Binding ShortcutKey, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource ShortcutKeyToStringConverter}}" TextAlignment="Center" Width="48" Height="24" ToolTip="Click inside the box and type the key you want to use as a shortcut, without Ctrl, Alt, Shift or Win." />
+							<TextBox Margin="2" x:Name="ShortcutKey" PreviewKeyDown="ShortcutKey_OnPreviewKeyDown" Text="{Binding ShortcutKey, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource ShortcutKeyToStringConverter}}" TextAlignment="Center" MinWidth="48" ToolTip="Click inside the box and type the key you want to use as a shortcut, without Ctrl, Alt, Shift or Win." />
 
 							<ComboBox Margin="2" Width="Auto" x:Name="ShortcutPressesBeforeOpenComboBox" SelectedIndex="{Binding ShortcutPressesBeforeOpen, Converter={StaticResource IncrementIntConverter}, ConverterParameter=-1}">
 								<ComboBoxItem Tag="1">Once</ComboBoxItem>
 								<ComboBoxItem Tag="2">Twice</ComboBoxItem>
 							</ComboBox>
 
-							<Label Foreground="Green" Visibility="{Binding Path=IsShortcutInvalid, Converter={StaticResource InvertBooleanToVisibilityConverter}, UpdateSourceTrigger=PropertyChanged}" Content="{Binding ShortcutDescription, UpdateSourceTrigger=PropertyChanged}"/>
-							<Label Foreground="Red" Visibility="{Binding Path=IsShortcutInvalid, Converter={StaticResource BooleanToVisibilityConverter}, UpdateSourceTrigger=PropertyChanged}" Content="Invalid shortcut"/>
+							<Label VerticalAlignment="Center" Foreground="{DynamicResource GoToWindow.SuccessBrush}" Visibility="{Binding Path=IsShortcutInvalid, Converter={StaticResource InvertBooleanToVisibilityConverter}, UpdateSourceTrigger=PropertyChanged}" Content="{Binding ShortcutDescription, UpdateSourceTrigger=PropertyChanged}"/>
+							<Label VerticalAlignment="Center" Foreground="{DynamicResource GoToWindow.ErrorBrush}" Visibility="{Binding Path=IsShortcutInvalid, Converter={StaticResource BooleanToVisibilityConverter}, UpdateSourceTrigger=PropertyChanged}" Content="Invalid shortcut"/>
 						</StackPanel>
 
 						<CheckBox x:Name="WindowListSingleClick" Content="Click once to select an item in the windows list" IsChecked="{Binding WindowListSingleClick}" HorizontalAlignment="Left" Margin="2" />
@@ -155,13 +156,8 @@
 		</TabControl>
 		<Grid Grid.Row="1" Margin="8,0,8,8" HorizontalAlignment="Stretch">
 			<StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-				<StackPanel.Resources>
-					<Style TargetType="{x:Type Button}">
-						<Setter Property="Margin" Value="8,0,0,0"/>
-					</Style>
-				</StackPanel.Resources>
-				<Button x:Name="OkButton" IsEnabled="{Binding Enabled}" IsDefault="True" Content="Apply" HorizontalAlignment="Left" VerticalAlignment="Center" Width="75" Click="OkButton_Click"/>
-				<Button x:Name="CancelButton" IsEnabled="{Binding Enabled}" IsCancel="True"  Content="Close" HorizontalAlignment="Left" VerticalAlignment="Center" Width="75" Click="CancelButton_Click"/>
+				<Button x:Name="OkButton" Margin="8,0,0,0" IsEnabled="{Binding Enabled}" IsDefault="True" Content="Apply" HorizontalAlignment="Left" VerticalAlignment="Center" Width="75" Click="OkButton_Click"/>
+				<Button x:Name="CancelButton" Margin="8,0,0,0" IsEnabled="{Binding Enabled}" IsCancel="True"  Content="Close" HorizontalAlignment="Left" VerticalAlignment="Center" Width="75" Click="CancelButton_Click"/>
 			</StackPanel>
 		</Grid>
 	</Grid>

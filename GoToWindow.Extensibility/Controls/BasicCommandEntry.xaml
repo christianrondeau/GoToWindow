@@ -8,9 +8,9 @@
              d:DataContext="{d:DesignData basicViewModel:DesignTimeCommandResult, IsDesignTimeCreatable=True}">
     <Grid>
 		<StackPanel Orientation="Horizontal" Height="Auto">
-			<TextBlock Margin="16, 16, 0, 16" VerticalAlignment="Center" Foreground="Gray" Text="{Binding BeforeText}"></TextBlock>
-			<TextBlock Margin="0, 16, 0, 16" VerticalAlignment="Center" Foreground="Black" FontWeight="Bold" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" />
-			<TextBlock Margin="0, 16, 0, 16" VerticalAlignment="Center" Foreground="Gray" Text="{Binding AfterText}"></TextBlock>
+			<TextBlock Margin="16, 16, 0, 16" VerticalAlignment="Center" Foreground="{DynamicResource GoToWindow.SecondaryTextBrush}" Text="{Binding BeforeText}"></TextBlock>
+			<TextBlock Margin="0, 16, 0, 16" VerticalAlignment="Center" FontWeight="Bold" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" />
+			<TextBlock Margin="0, 16, 0, 16" VerticalAlignment="Center" Foreground="{DynamicResource GoToWindow.SecondaryTextBrush}" Text="{Binding AfterText}"></TextBlock>
 		</StackPanel>
 	</Grid>
 </UserControl>

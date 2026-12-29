@@ -1,4 +1,6 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System;
+using System.Threading;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace GoToWindow.Api.Tests
 {
@@ -8,33 +10,33 @@ namespace GoToWindow.Api.Tests
 		[TestMethod]
 		public void CanInterceptAltTab()
 		{
-			var intercepted = false;
-			var shortcut = new KeyboardShortcut((int)ModifierVirtualKeys.LAlt, /* VK_TAB */ 0x09, 1);
-
-			using (KeyboardHook.Hook(shortcut, () => intercepted = true))
-			{
-				KeyboardSend.KeyDown(KeyboardSend.LAlt);
-				KeyboardSend.KeyPress(KeyboardSend.Tab);
-				KeyboardSend.KeyUp(KeyboardSend.LAlt);
-			}
-
-			Assert.IsTrue(intercepted, "Alt + Tab was not intercepted by InterceptAltTab");
+			Assert.IsTrue(IsIntercepted(ModifierVirtualKeys.LAlt, KeyboardSend.LAlt, 1), "Alt + Tab was not intercepted");
 		}
 
 		[TestMethod]
 		public void CanInterceptWinTab()
 		{
-			var intercepted = false;
-			var shortcut = new KeyboardShortcut((int)ModifierVirtualKeys.LWin, /* VK_TAB */ 0x09, 1);
+			Assert.IsTrue(IsIntercepted(ModifierVirtualKeys.LWin, KeyboardSend.LWin, 1), "Win + Tab was not intercepted");
+		}
 
-			using (KeyboardHook.Hook(shortcut, () => intercepted = true))
+		[TestMethod]
+		public void CanInterceptWinTabTab()
+		{
+			Assert.IsTrue(IsIntercepted(ModifierVirtualKeys.LWin, KeyboardSend.LWin, 2), "Win + Tab + Tab was not intercepted");
+		}
+
+		private static bool IsIntercepted(ModifierVirtualKeys modifier, byte modifierKey, int presses)
+		{
+			using (var intercepted = new ManualResetEventSlim())
+			using (KeyboardHook.Hook(new KeyboardShortcut((int)modifier, KeyboardSend.Tab, presses), intercepted.Set))
 			{
-				KeyboardSend.KeyDown(KeyboardSend.LWin);
-				KeyboardSend.KeyPress(KeyboardSend.Tab);
-				KeyboardSend.KeyUp(KeyboardSend.LWin);
-			}
+				KeyboardSend.KeyDown(modifierKey);
+				for (var i = 0; i < presses; i++)
+					KeyboardSend.KeyPress(KeyboardSend.Tab);
+				KeyboardSend.KeyUp(modifierKey);
 
-			Assert.IsTrue(intercepted, "Win + Tab was not intercepted by InterceptAltTab");
+				return intercepted.Wait(TimeSpan.FromSeconds(5));
+			}
 		}
 	}
 }

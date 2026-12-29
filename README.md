@@ -14,6 +14,10 @@
 
 ![GoToWindow screenshot](http://christianrondeau.github.io/GoToWindow/images/GoToWindow_Screenshot_1.png)
 
+## Requirements
+
+64-bit Windows 10 or 11. Version 0.7.4 is the last one to support 32-bit and older versions of Windows.
+
 ## Usage
 
 Launch `GoToWindow.exe`. You can also place it in in the Windows Startup menu to launch it automatically with Windows.
@@ -32,11 +36,13 @@ Launch `GoToWindow.exe`. You can also place it in in the Windows Startup menu to
 
 ## Tips and gotchas
 
+* GoToWindow follows the light or dark mode chosen in the Windows settings (Personalization, Colors, app mode).
+
 * To use GoToWindow within an application that runs with elevated privileges (Run as Administrator), GoToWindow must also run with elevated privileges, otherwise the native `Alt` + `Tab` will show up.
 
 * By default, GoToWindow expands web browser's tabs. This slows down display a little bit. You can disable it in the Settings, under the Plugins tab.
 
-* Windows 10 is supported, but there's a few glitches (icons and process name not showing up, some closed apps still showing up...)
+* Windows 10 and 11 are supported, but there's a few glitches (icons and process name not showing up, some closed apps still showing up...)
 
 ## Bugs
 
@@ -55,7 +61,7 @@ GoToWindow is extensible. Even the core functionality is a plug-in, that can be 
 ### Built-in Plugins
 
 * `GoToWindow.Plugins.Core`: Loads the core windows list, as shown by the native `Alt` + `Tab` screen. Also allows launching the Windows Search if no window fit.
-* `GoToWindow.Plugins.ExpandBrowsersTabs`: Expands browser windows and shows all tabs as separate windows. Includes Chrome, Firefox, Internet Explorer and Notepad++
+* `GoToWindow.Plugins.ExpandBrowsersTabs`: Expands browser windows and shows all tabs as separate windows. Includes Chrome, Firefox and Notepad++
 * `GoToWindow.Plugins.ExplorerExtensions`: Show the full path of explorer windows instead of just the folder name. If a valid path is written, you can also open Windows Explorer with it.
 
 ### Installing Additional Plug-ins
@@ -65,6 +71,26 @@ Simply drop the plug-in files under `GoToWindow\Plugins` directory, and restart 
 ### Writing your own Plug-ins
 
 See the [Plugins](PLUGINS.md) document for more information on extending GoToWindow.
+
+## Building
+
+You need the [.NET 11 SDK](https://dotnet.microsoft.com/download) and PowerShell 7.
+
+    dotnet build GoToWindow.slnx
+    dotnet test GoToWindow.slnx
+
+The tests open windows and send keys, so they need an unlocked desktop session.
+
+### Releasing
+
+GoToWindow is packaged and updated using [Velopack](https://velopack.io).
+
+1. Run `.\ChangeVersion.ps1 -Version x.y.z` and commit.
+2. Run `.\Build.ps1`. The installer, portable zip and update packages are created in `artifacts\releases`.
+3. Upload them to a GitHub release: `dotnet vpk upload github --repoUrl https://github.com/christianrondeau/GoToWindow --outputDir artifacts\releases --tag vx.y.z --token <token>`, then publish the release. Installed versions will find it there, unless it is marked as a pre-release.
+4. Update the version and the download links in `index.html` on the `gh-pages` branch.
+
+**Do not add new versions to `Releases/RELEASES` on the `gh-pages` branch.** Only version 0.7.4 and lower read it, and 0.7.4 was shipped with a `SharpCompress.dll` that does not match its updater: installing any update fails, and GoToWindow does not start anymore. Its users must download and run the new `Setup.exe`, which replaces 0.7.4 and also repairs a failed update.
 
 ## Contributors
 

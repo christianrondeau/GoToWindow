@@ -2,6 +2,7 @@ using System;
 using System.Windows.Controls;
 using GoToWindow.Api;
 using GoToWindow.Commands;
+using GoToWindow.Themes;
 using Hardcodet.Wpf.TaskbarNotification;
 
 namespace GoToWindow.Components
@@ -22,6 +23,7 @@ namespace GoToWindow.Components
 				DoubleClickCommand = new OpenMainWindowCommand(_context),
 				ContextMenu = CreateContextMenu()
 			};
+			_trayIcon.PreviewTrayContextMenuOpen += (sender, e) => Theme.ApplyFluent(_trayIcon.ContextMenu);
 		}
 
 		private ContextMenu CreateContextMenu()

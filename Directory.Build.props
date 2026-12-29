@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <!-- Updated by ChangeVersion.ps1 -->
+    <Version>0.8.0</Version>
+    <Product>Go To Window</Product>
+    <Company>Christian Rondeau</Company>
+    <Authors>Christian Rondeau</Authors>
+    <Copyright>Copyright © Christian Rondeau</Copyright>
+    <Description>The keyboard-maniac alt-tab alternative</Description>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Build.ps1" />
+    <File Path="ChangeVersion.ps1" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="LICENSE.md" />
+    <File Path="PLUGINS.md" />
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="GoToWindow/GoToWindow.csproj" />
+  <Project Path="GoToWindow.Api/GoToWindow.Api.csproj" />
+  <Project Path="GoToWindow.Api.Tests/GoToWindow.Api.Tests.csproj" />
+  <Project Path="GoToWindow.Extensibility/GoToWindow.Extensibility.csproj" />
+  <Project Path="GoToWindow.FakeApp/GoToWindow.FakeApp.csproj" />
+  <Project Path="GoToWindow.Plugins.Core/GoToWindow.Plugins.Core.csproj" />
+  <Project Path="GoToWindow.Plugins.Debug/GoToWindow.Plugins.Debug.csproj" />
+  <Project Path="GoToWindow.Plugins.ExpandBrowsersTabs/GoToWindow.Plugins.ExpandBrowsersTabs.csproj" />
+  <Project Path="GoToWindow.Plugins.ExplorerExtensions/GoToWindow.Plugins.ExplorerExtensions.csproj" />
+</Solution>

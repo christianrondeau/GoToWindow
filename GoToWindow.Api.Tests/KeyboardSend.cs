@@ -8,8 +8,8 @@ namespace GoToWindow.Api.Tests
 		[TestMethod]
 		public void CanConvertNumberKeysToKeyCode()
 		{
-			Assert.AreEqual(KeyboardSend.GetNumber(0), 0x30);
-			Assert.AreEqual(KeyboardSend.GetNumber(9), 0x39);
+			Assert.AreEqual(0x30, KeyboardSend.GetNumber(0));
+			Assert.AreEqual(0x39, KeyboardSend.GetNumber(9));
 		}
 	}
 }

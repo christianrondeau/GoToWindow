@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Windows;
+using GoToWindow.Themes;
 
 namespace GoToWindow.Windows
 {
@@ -7,6 +8,7 @@ namespace GoToWindow.Windows
 	{
 		public FirstRunWindow()
 		{
+			Theme.Apply();
 			InitializeComponent();
 		}
 

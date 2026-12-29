@@ -5,7 +5,7 @@ using System.Linq;
 using System.Reflection;
 using GoToWindow.Api;
 using GoToWindow.Properties;
-using GoToWindow.Squirrel;
+using GoToWindow.Updates;
 using log4net;
 
 namespace GoToWindow.ViewModels
@@ -24,7 +24,6 @@ namespace GoToWindow.ViewModels
 		private static readonly ILog Log = LogManager.GetLogger(typeof(SettingsViewModel).Assembly, "GoToWindow");
 
 		private readonly IGoToWindowContext _context;
-		private readonly SquirrelUpdater _updater;
 
 		protected SettingsViewModel()
 		{
@@ -35,7 +34,6 @@ namespace GoToWindow.ViewModels
 		{
 			_context = context;
 			_enabled = true;
-			_updater = SquirrelContext.AcquireUpdater();
 
 			Load();
 		}
@@ -177,7 +175,7 @@ namespace GoToWindow.ViewModels
 
 			// Updates
 			UpdateAvailable = CheckForUpdatesStatus.Checking;
-			_updater.CheckForUpdates(CheckForUpdatesCallback, CheckForUpdatesError);
+			AppUpdater.Instance.CheckForUpdates(CheckForUpdatesCallback, CheckForUpdatesError);
 		}
 
 		public void Apply()

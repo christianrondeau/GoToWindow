@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.Text.RegularExpressions;
 using GoToWindow.Api;
 using GoToWindow.Extensibility.Controls;
@@ -7,15 +6,13 @@ using log4net;
 
 namespace GoToWindow.Plugins.Core.ViewModel
 {
-	public class WindowSearchCommandResult : SearchResultBase, IBasicCommandResult, INotifyPropertyChanged
+	public class WindowSearchCommandResult : SearchResultBase, IBasicCommandResult
 	{
 		private static readonly ILog Log = LogManager.GetLogger(typeof(WindowSearchCommandResult).Assembly, "GoToWindow");
 		private static readonly Regex ValidQuery = new Regex(@"^[^:\\/<>|""]+$", RegexOptions.Compiled);
 
 		private string _text;
 		private string _query;
-
-		public event PropertyChangedEventHandler PropertyChanged;
 
 		public string BeforeText => "Search for '";
 		public string AfterText => "' using Windows Search";
@@ -34,11 +31,6 @@ namespace GoToWindow.Plugins.Core.ViewModel
 			: base(() => new BasicCommandEntry())
 		{
 			
-		}
-
-		protected void OnPropertyChanged(string name)
-		{
-			PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 		}
 
 		public void Select()

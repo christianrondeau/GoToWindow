@@ -1,22 +1,10 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <OutputType>Library</OutputType>
-    <SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\</SolutionDir>
-    <RestorePackages>true</RestorePackages>
-    <TargetFramework>net8.0</TargetFramework>
     <AssemblyTitle>Go To Window Api</AssemblyTitle>
-    <Description>The keyboard-maniac alt-tab alternative</Description>
+    <UseWPF>false</UseWPF>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="System.Management" Version="9.0.7" />
-    <PackageReference Include="log4net" Version="2.0.12" />
-    <PackageReference Include="Microsoft.AspNetCore.SystemWebAdapters" Version="1.4.0" />
-    <PackageReference Include="Microsoft.AspNetCore.SystemWebAdapters.CoreServices" Version="1.4.0" />
-    <PackageReference Include="System.Configuration.ConfigurationManager" Version="9.0.7" />
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Include="..\GoToWindow.Shared\Properties\AssemblyInfo.Shared.cs">
-      <Link>Properties\AssemblyInfo.Shared.cs</Link>
-    </Compile>
+    <PackageReference Include="log4net" />
+    <PackageReference Include="System.Management" />
   </ItemGroup>
 </Project>

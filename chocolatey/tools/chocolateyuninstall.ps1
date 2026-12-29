@@ -2,4 +2,4 @@
 $gotowindowFolder = Join-Path $localApplicationData "GoToWindow"
 $updateExe = Join-Path $gotowindowFolder "Update.exe"
 
-Start-Process -FilePath $updateExe -ArgumentList "--uninstall" -Verb "RunAs" -Wait
+Start-Process -FilePath $updateExe -ArgumentList "uninstall", "--silent" -Wait

@@ -1,45 +1,53 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0-windows</TargetFramework>
     <OutputType>WinExe</OutputType>
-    <SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\</SolutionDir>
-    <RestorePackages>true</RestorePackages>
-    <UseWindowsForms>true</UseWindowsForms>
-    <UseWPF>true</UseWPF>
-    <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
+    <AssemblyTitle>Go To Window</AssemblyTitle>
     <ApplicationIcon>Resources\AppIcon.ico</ApplicationIcon>
-    <PostBuildEvent>echo f | xcopy /y $(ProjectDir)log4net.$(ConfigurationName).config $(TargetDir)log4net.config</PostBuildEvent>
+    <!-- Velopack must run before WPF starts, see Program.cs -->
+    <StartupObject>GoToWindow.Program</StartupObject>
   </PropertyGroup>
+
   <ItemGroup>
-    <PackageReference Include="DeltaCompressionDotNet" Version="2.0.1" />
-    <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="1.1.0" />
-    <PackageReference Include="log4net" Version="2.0.12" />
-    <PackageReference Include="Mono.Cecil" Version="0.10.4" />
-    <PackageReference Include="SharpCompress" Version="0.17.1" />
-    <PackageReference Include="Splat" Version="2.0.0" />
-    <PackageReference Include="squirrel.windows" Version="1.9.1" />
-    <PackageReference Include="System.ComponentModel.Composition" Version="9.0.7" />
-    <PackageReference Include="System.Configuration.ConfigurationManager" Version="9.0.7" />
+    <PackageReference Include="Hardcodet.NotifyIcon.Wpf" />
+    <PackageReference Include="log4net" />
+    <PackageReference Include="System.ComponentModel.Composition" />
+    <PackageReference Include="Velopack" />
   </ItemGroup>
-  <ItemGroup>
-    <Compile Include="..\GoToWindow.Shared\Properties\AssemblyInfo.Shared.cs">
-      <Link>Properties\AssemblyInfo.Shared.cs</Link>
-    </Compile>
-  </ItemGroup>
-  <ItemGroup>
-    <AppDesigner Include="Properties\" />
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="Resources\AppIcon.ico" />
-  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\GoToWindow.Api\GoToWindow.Api.csproj" />
     <ProjectReference Include="..\GoToWindow.Extensibility\GoToWindow.Extensibility.csproj" />
   </ItemGroup>
+
   <ItemGroup>
+    <!-- https://stackoverflow.com/questions/14635862/exception-occurs-while-pressing-a-button-on-touchscreen-using-a-stylus-or-a-fing -->
+    <RuntimeHostConfigurationOption Include="Switch.System.Windows.Input.Stylus.DisableStylusAndTouchSupport" Value="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\AppIcon.ico" />
     <Resource Include="Resources\Close.png" />
-  </ItemGroup>
-  <ItemGroup>
     <Resource Include="Resources\Help.html" />
+    <None Remove="log4net.*.config" />
+    <None Include="log4net.$(Configuration).config" Link="log4net.config" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <!-- Plugins are discovered at runtime (MEF) in the Plugins folder: build them with the app, but do not reference them. -->
+  <ItemGroup>
+    <PluginProject Include="..\GoToWindow.Plugins.Core\GoToWindow.Plugins.Core.csproj" />
+    <PluginProject Include="..\GoToWindow.Plugins.ExpandBrowsersTabs\GoToWindow.Plugins.ExpandBrowsersTabs.csproj" />
+    <PluginProject Include="..\GoToWindow.Plugins.ExplorerExtensions\GoToWindow.Plugins.ExplorerExtensions.csproj" />
+    <PluginProject Include="..\GoToWindow.Plugins.Debug\GoToWindow.Plugins.Debug.csproj" Condition="'$(Configuration)' == 'Debug'" />
+    <ProjectReference Include="@(PluginProject)" ReferenceOutputAssembly="false" OutputItemType="PluginAssembly" />
+  </ItemGroup>
+
+  <Target Name="CopyPluginsToOutput" AfterTargets="CopyFilesToOutputDirectory">
+    <Copy SourceFiles="@(PluginAssembly)" DestinationFolder="$(OutDir)Plugins" SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="AddPluginsToPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Include="@(PluginAssembly)" RelativePath="Plugins\%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
 </Project>

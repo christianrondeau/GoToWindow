@@ -1,14 +1,14 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
 	<metadata>
 		<id>gotowindow</id>
-		<version>0.7.4</version>
+		<version>0.8.0</version>
 		<packageSourceUrl>https://github.com/christianrondeau/GoToWindow/Chocolatey</packageSourceUrl>
 		<owners>Christian Rondeau</owners>
 		<title>GoToWindow (Install)</title>
 		<authors>Christian Rondeau</authors>
 		<projectUrl>http://christianrondeau.github.io/GoToWindow/</projectUrl>
-		<iconUrl>https://cdn.rawgit.com/christianrondeau/GoToWindow/master/Chocolatey/gotowindow-icon.png</iconUrl>
+		<iconUrl>https://cdn.jsdelivr.net/gh/christianrondeau/GoToWindow@master/chocolatey/gotowindow-icon.png</iconUrl>
 		<copyright>2017, Christian Rondeau</copyright> 
 		<licenseUrl>https://raw.githubusercontent.com/christianrondeau/GoToWindow/master/LICENSE.md</licenseUrl>
 		<requireLicenseAcceptance>false</requireLicenseAcceptance>
@@ -18,7 +18,7 @@
 		<tags>gotowindow app windows alt-tab switcher admin</tags>
 		<summary>A keyboard-maniac alt-tab alternative</summary>
 		<description>No more need for alt-tabbing through dozens of windows, or looking for your windows in the task bar. Simply press Win + Tab + Tab, type a few characters from the window title or process name you want to switch to and press enter. For the keyboard maniacs. (Installs in `%APPDATA%\..\Local\GoToWindow`)</description>
-		<releaseNotes>Fix window not closing when alt-tabbing while window is still loading</releaseNotes>
+		<releaseNotes>Migrated to .NET 11 and a new installer. Requires 64-bit Windows 10 or 11. Third-party plugins must be rebuilt. Internet Explorer tabs are no longer listed. Win+Tab+Tab no longer opens the Windows Task View first. Uses less memory. Follows the Windows dark mode.</releaseNotes>
 	</metadata>
 	<files>
 		<file src="tools\**" target="tools" />

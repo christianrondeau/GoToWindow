@@ -1,10 +1,16 @@
 ﻿using System;
+using System.ComponentModel;
 using System.Windows.Controls;
 
 namespace GoToWindow.Extensibility.ViewModel
 {
-	public abstract class SearchResultBase
+	/// <remarks>
+	/// Without <see cref="INotifyPropertyChanged"/>, WPF bindings keep every result, and the window showing it, in memory forever.
+	/// </remarks>
+	public abstract class SearchResultBase : INotifyPropertyChanged
 	{
+		public event PropertyChangedEventHandler PropertyChanged;
+
 		private readonly Func<UserControl> _viewCtor;
 		private UserControl _view;
 
@@ -13,6 +19,11 @@ namespace GoToWindow.Extensibility.ViewModel
 		protected SearchResultBase(Func<UserControl> viewCtor)
 		{
 			_viewCtor = viewCtor;
+		}
+
+		protected void OnPropertyChanged(string name)
+		{
+			PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 		}
 
 		protected static bool IsShown(string searchQuery, params string[] fields)

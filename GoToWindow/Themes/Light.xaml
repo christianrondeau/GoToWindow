@@ -1,0 +1,11 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+	<!-- Plugins can use these colors too. Dark.xaml must define the same keys. -->
+	<SolidColorBrush x:Key="GoToWindow.BackgroundBrush" Color="White" />
+	<SolidColorBrush x:Key="GoToWindow.TextBrush" Color="Black" />
+	<SolidColorBrush x:Key="GoToWindow.SecondaryTextBrush" Color="Gray" />
+	<SolidColorBrush x:Key="GoToWindow.ButtonBrush" Color="LightGray" />
+	<SolidColorBrush x:Key="GoToWindow.ButtonHoverBrush" Color="DarkGray" />
+	<SolidColorBrush x:Key="GoToWindow.ErrorBrush" Color="Red" />
+	<SolidColorBrush x:Key="GoToWindow.SuccessBrush" Color="Green" />
+</ResourceDictionary>

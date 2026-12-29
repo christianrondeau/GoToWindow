@@ -46,7 +46,7 @@ namespace GoToWindow.Extensibility.ViewModel
 			using (var context = visual.RenderOpen())
 			{
 				context.DrawEllipse(new LinearGradientBrush(Colors.SkyBlue, Colors.SaddleBrown, new Point(0.4, 0), new Point(0.6, 1)), new Pen(Brushes.Black, 1), new Point(16, 16), 15, 15);
-				var formattedText = new FormattedText("icon", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, new Typeface("Sergoe UI"), 12, Brushes.White)
+				var formattedText = new FormattedText("icon", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, new Typeface("Sergoe UI"), 12, Brushes.White, 1)
 				{
 					TextAlignment = TextAlignment.Center
 				};

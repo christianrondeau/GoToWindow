@@ -10,7 +10,6 @@ using GoToWindow.Extensibility.ViewModel;
 using GoToWindow.Plugins.ExpandBrowsersTabs.Chrome;
 using GoToWindow.Plugins.ExpandBrowsersTabs.Contracts;
 using GoToWindow.Plugins.ExpandBrowsersTabs.Firefox;
-using GoToWindow.Plugins.ExpandBrowsersTabs.InternetExplorer;
 using GoToWindow.Plugins.ExpandBrowsersTabs.NotepadPlusPlus;
 using GoToWindow.Plugins.ExpandBrowsersTabs.ViewModel;
 using log4net;
@@ -33,7 +32,6 @@ namespace GoToWindow.Plugins.ExpandBrowsersTabs
 		private static readonly IDictionary<string, Func<ITabsFinder>> TabsFinders = new Dictionary<string, Func<ITabsFinder>>
 		{
 			{ "chrome", () => new ChromeTabsFinder() },
-			{ "iexplore", () => new InternetExplorerTabsFinder() },
 			{ "firefox", () => new FirefoxTabsFinder() },
 			{ "notepad++", () => new NotepadPlusPlusTabsFinder() }
 		};

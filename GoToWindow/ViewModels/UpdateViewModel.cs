@@ -1,12 +1,10 @@
-﻿using GoToWindow.Squirrel;
+﻿using GoToWindow.Updates;
 using System;
 
 namespace GoToWindow.ViewModels
 {
 	public class UpdateViewModel : NotifyPropertyChangedViewModelBase
 	{
-		private readonly SquirrelUpdater _updater;
-
 		private UpdateStatus _updateStatus;
 		public UpdateStatus UpdateStatus
 		{
@@ -42,18 +40,18 @@ namespace GoToWindow.ViewModels
 
 		public UpdateViewModel()
 		{
-			_updater = SquirrelContext.AcquireUpdater();
 			Enabled = false;
 		}
 
 		public void Update()
 		{
-			_updater.Update(UpdateCallback, UpdateErrorCallback);
+			AppUpdater.Instance.Update(UpdateCallback, UpdateErrorCallback);
 		}
 
 		private void UpdateCallback(UpdateStatus updateStatus, int progress)
 		{
 			UpdateStatus = updateStatus;
+			Progress = progress;
 		}
 
 		private void UpdateErrorCallback(Exception exc)

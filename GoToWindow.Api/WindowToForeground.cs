@@ -1,12 +1,10 @@
 ﻿using System;
 using System.Runtime.InteropServices;
+using System.Threading;
 using log4net;
 
 namespace GoToWindow.Api
 {
-	/// <remarks>
-	/// Thanks to Shlomi Ohayon for the solution: http://www.shloemi.com/2012/09/solved-setforegroundwindow-win32-api-not-always-works/
-	/// </remarks>
 	public static class WindowToForeground
 	{
 		private static readonly ILog Log = LogManager.GetLogger(typeof(WindowToForeground).Assembly, "GoToWindow");
@@ -58,10 +56,7 @@ namespace GoToWindow.Api
 		// ReSharper restore InconsistentNaming
 
 		[DllImport("user32.dll")]
-		public static extern uint GetWindowThreadProcessId(IntPtr hWnd, IntPtr processId);
-
-		[DllImport("kernel32.dll")]
-		public static extern uint GetCurrentThreadId();
+		private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out int processId);
 
 		[DllImport("user32.dll")]
 		public static extern IntPtr GetForegroundWindow();
@@ -70,58 +65,35 @@ namespace GoToWindow.Api
 		private static extern bool SetForegroundWindow(IntPtr hWnd);
 
 		[DllImport("user32.dll")]
-		public static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
-
-		[DllImport("user32.dll")]
 		internal static extern bool GetWindowPlacement(IntPtr hWnd, out WINDOWPLACEMENT lpwndpl);
 
 		[DllImport("user32.dll")]
 		private static extern bool PostMessage(IntPtr hWnd, uint msg, int wParam, int lParam);
 
-
-		public static void AttachedThreadInputAction(Action action)
-		{
-			var foreThread = GetWindowThreadProcessId(GetForegroundWindow(), IntPtr.Zero);
-			var appThread = GetCurrentThreadId();
-			var threadsAttached = false;
-
-			try
-			{
-				threadsAttached =
-					foreThread == appThread ||
-					AttachThreadInput(foreThread, appThread, true);
-
-				if (threadsAttached)
-					action();
-				else 
-					Log.Warn(
-						$"Cannow bring window to foreground. Could not attach to thread {appThread} from fore thread {foreThread}");
-			}
-			finally
-			{
-				if (threadsAttached)
-					AttachThreadInput(foreThread, appThread, false);
-			}
-		}
-
 		public static bool ForceWindowToForeground(IntPtr hwnd)
 		{
-			bool result = false;
+			// Only the process that has the focus or received the last input is allowed to change the foreground window
+			GetWindowThreadProcessId(GetForegroundWindow(), out var foregroundProcessId);
+			if (foregroundProcessId != Environment.ProcessId)
+				KeyboardInput.SendUnassignedKey();
 
-			AttachedThreadInputAction(() =>
+			GetWindowPlacement(hwnd, out WINDOWPLACEMENT state);
+			if (state.ShowCmd == ShowWindowCommands.ShowMinimized)
+				PostMessage(hwnd, WM_SYSCOMMAND, SC_RESTORE, 0);
+
+			// The key we sent is processed asynchronously, so the first attempt can be too early
+			for (var i = 0; i < 20; i++)
 			{
-				GetWindowPlacement(hwnd, out WINDOWPLACEMENT state);
-				if (state.ShowCmd == ShowWindowCommands.ShowMinimized)
-				{
-					PostMessage(hwnd, WM_SYSCOMMAND, SC_RESTORE, 0);
-				}
-
 				SetForegroundWindow(hwnd);
 
-				result = true;
-			});
+				if (GetForegroundWindow() == hwnd)
+					return true;
 
-			return result;
+				Thread.Sleep(5);
+			}
+
+			Log.Warn($"Windows refused to bring window {hwnd} to the foreground.");
+			return false;
 		}
 	}
 }

@@ -4,7 +4,6 @@ using System.ComponentModel.Composition;
 using System.ComponentModel.Composition.Hosting;
 using System.IO;
 using System.Linq;
-using System.Management.Instrumentation;
 using System.Windows;
 using GoToWindow.Extensibility;
 using log4net;
@@ -33,7 +32,7 @@ namespace GoToWindow
 			var catalog = new AggregateCatalog();
 			try
 			{
-				catalog.Catalogs.Add(new DirectoryCatalog(PluginsFolderName));
+				catalog.Catalogs.Add(new DirectoryCatalog(Path.Combine(AppContext.BaseDirectory, PluginsFolderName)));
 			}
 			catch (DirectoryNotFoundException exc)
 			{
@@ -58,11 +57,6 @@ namespace GoToWindow
 
 				pluginsContainer.Plugins = pluginsContainer.Plugins.OrderBy(plugin => plugin.Sequence).ToList();
 				return pluginsContainer;
-			}
-			catch (InstanceNotFoundException exc)
-			{
-				HandleError(exc, ExitCodes.NoPluginsFound, "No plug-ins found. Check that at least GoToWindow.Plugins.Core.dll can be found in the Plugins directory and restart GoToWindow.");
-				return null;
 			}
 			catch(ReflectionTypeLoadException exc)
 			{
