@@ -7,7 +7,7 @@ using GoToWindow.Plugins.ExpandBrowsersTabs.Contracts;
 namespace GoToWindow.Plugins.ExpandBrowsersTabs.Browsers
 {
 	/// <summary>
-	/// Finds the tabs of Chrome, Edge and Firefox. Only relies on the type of the elements, because their names and hierarchy
+	/// Finds the tabs of Chrome, Edge, Firefox and Windows Terminal. Only relies on the type of the elements, because their names and hierarchy
 	/// change between browsers, versions and languages.
 	/// </summary>
 	public class BrowserTabsFinder : UIAutomationTabsFinderBase, ITabsFinder

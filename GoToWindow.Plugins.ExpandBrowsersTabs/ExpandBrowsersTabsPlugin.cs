@@ -28,11 +28,12 @@ namespace GoToWindow.Plugins.ExpandBrowsersTabs
 
 		public GoToWindowPluginSequence Sequence => GoToWindowPluginSequence.AfterCore;
 
-		private static readonly IDictionary<string, Func<ITabsFinder>> TabsFinders = new Dictionary<string, Func<ITabsFinder>>
+		private static readonly IDictionary<string, Func<ITabsFinder>> TabsFinders = new Dictionary<string, Func<ITabsFinder>>(StringComparer.OrdinalIgnoreCase)
 		{
 			{ "chrome", () => new BrowserTabsFinder() },
 			{ "msedge", () => new BrowserTabsFinder() },
 			{ "firefox", () => new BrowserTabsFinder() },
+			{ "WindowsTerminal", () => new BrowserTabsFinder() },
 			{ "notepad++", () => new NotepadPlusPlusTabsFinder() }
 		};
 
