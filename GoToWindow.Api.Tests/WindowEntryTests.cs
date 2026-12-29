@@ -1,4 +1,6 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+﻿using System;
+using System.Threading;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace GoToWindow.Api.Tests
 {
@@ -26,6 +28,23 @@ namespace GoToWindow.Api.Tests
 
 					Assert.IsTrue(window1.IsForeground());
 				}
+			}
+		}
+
+		[TestMethod]
+		public void CanGiveFocusToAWindow_WhenTheStartMenuIsOpen()
+		{
+			using (var app = new GivenAnApp("GoToWindow.CanGiveFocus_WhenTheStartMenuIsOpen"))
+			{
+				var window = WindowEntryFactory.Create(app.Process.MainWindowHandle);
+				Assert.IsTrue(window.Focus());
+
+				KeyboardSend.KeyPress(KeyboardSend.LWin);
+				Assert.IsTrue(SpinWait.SpinUntil(() => !window.IsForeground(), TimeSpan.FromSeconds(5)), "The Start menu did not open");
+				Thread.Sleep(500);
+
+				Assert.IsTrue(window.Focus());
+				Assert.IsTrue(window.IsForeground());
 			}
 		}
 

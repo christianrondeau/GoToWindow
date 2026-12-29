@@ -2,14 +2,14 @@
 using GoToWindow.Api;
 using GoToWindow.Plugins.ExpandBrowsersTabs.Contracts;
 
-namespace GoToWindow.Plugins.ExpandBrowsersTabs.NotepadPlusPlus
+namespace GoToWindow.Plugins.ExpandBrowsersTabs.Common
 {
-	public class NotepadPlusPlusTab : TabBase, ITab
+	public class AutomationTab : TabBase, ITab
 	{
 		private readonly AutomationElement _tabElement;
 
-		public NotepadPlusPlusTab(AutomationElement tabElement)
-			: base(tabElement.Current.Name)
+		public AutomationTab(string title, AutomationElement tabElement)
+			: base(title)
 		{
 			_tabElement = tabElement;
 		}

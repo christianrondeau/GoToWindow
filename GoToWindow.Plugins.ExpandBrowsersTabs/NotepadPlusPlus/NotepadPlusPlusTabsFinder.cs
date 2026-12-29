@@ -33,7 +33,7 @@ namespace GoToWindow.Plugins.ExpandBrowsersTabs.NotepadPlusPlus
 
 			for (var tabIndex = 0; tabIndex < tabElements.Count; tabIndex++)
 			{
-				yield return new NotepadPlusPlusTab(tabElements[tabIndex]);
+				yield return new AutomationTab(tabElements[tabIndex].Current.Name, tabElements[tabIndex]);
 			}
 		}
 	}

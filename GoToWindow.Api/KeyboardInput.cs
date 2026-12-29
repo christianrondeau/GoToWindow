@@ -17,6 +17,11 @@ namespace GoToWindow.Api
 		// Not assigned to any key, so applications ignore it
 		private const ushort VK_UNASSIGNED = 0xFF;
 
+		private const int VK_ESCAPE = 0x1B;
+
+		// Left and right Win, Shift, Ctrl and Alt
+		private static readonly int[] Modifiers = { 0x5B, 0x5C, 0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5 };
+
 		private const uint INPUT_KEYBOARD = 1;
 		private const uint KEYEVENTF_EXTENDEDKEY = 1;
 		private const uint KEYEVENTF_KEYUP = 2;
@@ -75,6 +80,9 @@ namespace GoToWindow.Api
 		[DllImport("user32.dll", SetLastError = true)]
 		private static extern uint SendInput(uint count, INPUT[] inputs, int size);
 
+		[DllImport("user32.dll")]
+		private static extern short GetAsyncKeyState(int vKey);
+
 		public static void Send(params INPUT[] inputs)
 		{
 			if (SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>()) != inputs.Length)
@@ -88,6 +96,23 @@ namespace GoToWindow.Api
 		public static void SendUnassignedKey()
 		{
 			Send(INPUT.Key(VK_UNASSIGNED, 0, false, false), INPUT.Key(VK_UNASSIGNED, 0, false, true));
+		}
+
+		/// <summary>
+		/// The modifiers are released first, because Win + Escape closes the Magnifier, Ctrl + Escape opens the Start menu, and
+		/// Alt + Escape switches to another window. They are not pressed again, since the user may have released them already.
+		/// </summary>
+		public static void SendEscape()
+		{
+			SendUnassignedKey();
+
+			foreach (var modifier in Modifiers)
+			{
+				if (GetAsyncKeyState(modifier) < 0)
+					Send(INPUT.Key(modifier, 0, modifier is 0x5B or 0x5C or 0xA3 or 0xA5, true));
+			}
+
+			Send(INPUT.Key(VK_ESCAPE, 0, false, false), INPUT.Key(VK_ESCAPE, 0, false, true));
 		}
 	}
 }
