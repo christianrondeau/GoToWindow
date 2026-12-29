@@ -29,3 +29,17 @@ img.noborder {
 .exe_download_link:hover {
 	background: url(../images/sprite_download.png) no-repeat top right;
 }
+
+/* The bullets of items that contain paragraphs would be alone on their line */
+#main_content ul {
+	list-style-position: outside;
+}
+
+#main_content li p {
+	margin: 0 0 10px 0;
+}
+
+#main_content img {
+	max-width: 100%;
+	height: auto;
+}
