@@ -4,6 +4,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace GoToWindow.Api.Tests
 {
 	[TestClass]
+	[TestCategory("Desktop")]
 	public class WindowEntryFactoryTests
 	{
 		[TestMethod]

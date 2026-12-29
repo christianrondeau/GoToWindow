@@ -1,0 +1,73 @@
+name: Release
+
+# Run manually from the Actions tab, after updating the version with ChangeVersion.ps1.
+# Creates a draft release, which must then be reviewed and published.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/master'
+    runs-on: windows-2025
+    timeout-minutes: 30
+    permissions:
+      contents: write # Create the draft release
+      id-token: write # Sign the attestation
+      attestations: write # Save the attestation
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Get the version
+        id: version
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props)).SelectSingleNode("//Version").InnerText
+          gh release view "v$version" --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) { throw "Release v$version already exists. Use ChangeVersion.ps1, or delete the release if it is a draft." }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          exit 0
+
+      # The other tests open windows and send keys
+      - name: Test
+        run: dotnet test GoToWindow.slnx --filter "TestCategory!=Desktop"
+
+      - name: Build the packages
+        shell: pwsh
+        run: ./Build.ps1
+
+      - name: Attest where the packages come from
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            artifacts/releases/*.exe
+            artifacts/releases/*.zip
+            artifacts/releases/*.nupkg
+            artifacts/chocolatey/*.nupkg
+
+      - name: Create the draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          dotnet vpk upload github --repoUrl "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY" --outputDir artifacts/releases --tag "v$env:VERSION" --releaseName "v$env:VERSION" --targetCommitish $env:GITHUB_SHA --token $env:GH_TOKEN
+
+      # Not published automatically
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chocolatey
+          path: artifacts/chocolatey/*.nupkg
+          if-no-files-found: warn

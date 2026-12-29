@@ -3,6 +3,7 @@
 namespace GoToWindow.Api.Tests
 {
 	[TestClass]
+	[TestCategory("Desktop")]
 	public class ProcessExtensionsTests
 	{
 		[TestMethod]

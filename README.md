@@ -85,10 +85,14 @@ The tests open windows and send keys, so they need an unlocked desktop session.
 
 GoToWindow is packaged and updated using [Velopack](https://velopack.io).
 
-1. Run `.\ChangeVersion.ps1 -Version x.y.z` and commit.
-2. Run `.\Build.ps1`. The installer, portable zip and update packages are created in `artifacts\releases`.
-3. Upload them to a GitHub release: `dotnet vpk upload github --repoUrl https://github.com/christianrondeau/GoToWindow --outputDir artifacts\releases --tag vx.y.z --token <token>`, then publish the release. Installed versions will find it there, unless it is marked as a pre-release.
+1. Run `.\ChangeVersion.ps1 -Version x.y.z`, commit and push to `master`.
+2. Run the [Release workflow](https://github.com/christianrondeau/GoToWindow/actions/workflows/release.yml) on `master`. It builds the installer, portable zip and update packages, attests that they were built from this repository, and creates a draft release.
+3. Review the draft and publish it. Installed versions will find it there, unless it is marked as a pre-release.
 4. Update the version and the download links in `index.html` on the `gh-pages` branch.
+
+To create the packages locally, run `.\Build.ps1`. They are created in `artifacts\releases`.
+
+To verify that a downloaded file was built by the workflow: `gh attestation verify GoToWindow-win-Setup.exe --repo christianrondeau/GoToWindow`
 
 **Do not add new versions to `Releases/RELEASES` on the `gh-pages` branch.** Only version 0.7.4 and lower read it, and 0.7.4 was shipped with a `SharpCompress.dll` that does not match its updater: installing any update fails, and GoToWindow does not start anymore. Its users must download and run the new `Setup.exe`, which replaces 0.7.4 and also repairs a failed update.
 
