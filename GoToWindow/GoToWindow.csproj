@@ -37,6 +37,7 @@
     <PluginProject Include="..\GoToWindow.Plugins.Core\GoToWindow.Plugins.Core.csproj" />
     <PluginProject Include="..\GoToWindow.Plugins.ExpandBrowsersTabs\GoToWindow.Plugins.ExpandBrowsersTabs.csproj" />
     <PluginProject Include="..\GoToWindow.Plugins.ExplorerExtensions\GoToWindow.Plugins.ExplorerExtensions.csproj" />
+    <PluginProject Include="..\GoToWindow.Plugins.InstalledApps\GoToWindow.Plugins.InstalledApps.csproj" />
     <PluginProject Include="..\GoToWindow.Plugins.Debug\GoToWindow.Plugins.Debug.csproj" Condition="'$(Configuration)' == 'Debug'" />
     <ProjectReference Include="@(PluginProject)" ReferenceOutputAssembly="false" OutputItemType="PluginAssembly" />
   </ItemGroup>

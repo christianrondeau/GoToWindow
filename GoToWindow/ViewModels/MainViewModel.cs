@@ -146,6 +146,33 @@ namespace GoToWindow.ViewModels
 				Windows.View.Refresh(); // Updates the numbers
 		}
 
+		/// <returns>The entry to select</returns>
+		public ISearchResult ApplySearch(string searchQuery, ISearchResult selected)
+		{
+			if (!(Windows.View is ListCollectionView view))
+				return null;
+
+			var shown = SearchResultsOrder.Apply(view.SourceCollection.Cast<ISearchResult>(), searchQuery);
+
+			// Entries are compared by reference
+			var positions = new Dictionary<object, int>();
+			foreach (var entry in shown)
+				positions.TryAdd(entry, positions.Count);
+
+			using (view.DeferRefresh())
+			{
+				view.Filter = positions.ContainsKey;
+				view.CustomSort = Comparer<object>.Create((a, b) => GetPosition(positions, a).CompareTo(GetPosition(positions, b)));
+			}
+
+			return SearchResultsOrder.Select(shown, selected, searchQuery);
+		}
+
+		private static int GetPosition(Dictionary<object, int> positions, object entry)
+		{
+			return positions.TryGetValue(entry, out var position) ? position : int.MaxValue;
+		}
+
 		private ISearchResult GetEntryAt(int index)
 		{
 			var items = Windows?.View?.Cast<ISearchResult>().ToArray();

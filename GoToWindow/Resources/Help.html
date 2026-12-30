@@ -22,7 +22,13 @@
             <p>Start typing keywords to filter the list. Note that only windows that contain all words in either the window title <em>or</em> the process name will be shown.</p>
         </li>
         <li>
-            <p>If no opened window is found for your query, press <code>Enter</code> to search directly in the Windows Search charm.</p>
+            <p>The best matches are shown first: words starting with what you typed, then initials (e.g. <code>vsc</code> finds Visual Studio Code), then anything else containing it. Equal matches stay in the order of the last used windows.</p>
+        </li>
+        <li>
+            <p>Installed applications are listed after the opened windows once you start typing. Select one to launch it.</p>
+        </li>
+        <li>
+            <p>If nothing else is found for your query, press <code>Enter</code> to search directly in the Windows Search charm.</p>
         </li>
         <li>
             <p>Press <code>Ctrl</code> or <code>Alt</code> + <code>Number (1 - 9)</code> to directly open the application at the selected index from the list.</p>
@@ -64,6 +70,7 @@
         <li><code>GoToWindow.Plugins.Core</code>: Loads the core windows list, as shown by the native <code>Win</code> + <code>Tab</code> screen. Also allows launching the Windows Search if no window fit.</li>
         <li><code>GoToWindow.Plugins.ExpandBrowsersTabs</code>: Shows all tabs as separate windows. Includes Chrome, Edge, Firefox, Windows Terminal, Windows Explorer and Notepad++</li>
         <li><code>GoToWindow.Plugins.ExplorerExtensions</code>: Show the full path of explorer windows instead of just the folder name. If a valid path is written, you can also open Windows Explorer with it.</li>
+        <li><code>GoToWindow.Plugins.InstalledApps</code>: Lists the applications of the Start menu after the opened windows, to launch them. You can disable it in the Settings, under the Plugins tab.</li>
     </ul>
     <h3>Installing Additional Plug-ins</h3>
     <p>Simply drop the plug-in files under <code>GoToWindow\Plugins</code> directory, and restart Go To Window.</p>

@@ -26,7 +26,11 @@ Launch `GoToWindow.exe`. You can also place it in in the Windows Startup menu to
 
 * Start typing keywords to filter the list. Note that only windows that contain all words in either the window title _or_ the process name will be shown.
 
-* If no opened window is found for your query, press `Enter` to search directly in the Windows Search charm.
+* The best matches are shown first: words starting with what you typed, then initials (e.g. `vsc` finds Visual Studio Code), then anything else containing it. Equal matches stay in the order of the last used windows.
+
+* Installed applications are listed after the opened windows once you start typing. Select one to launch it.
+
+* If nothing else is found for your query, press `Enter` to search directly in the Windows Search charm.
 
 * Press `Ctrl` or `Alt` + `Number (1 - 9)` to directly open the application at the selected index from the list. You can choose to always show the numbers in the Settings.
 
@@ -65,6 +69,7 @@ GoToWindow is extensible. Even the core functionality is a plug-in, that can be 
 * `GoToWindow.Plugins.Core`: Loads the core windows list, as shown by the native `Alt` + `Tab` screen. Also allows launching the Windows Search if no window fit.
 * `GoToWindow.Plugins.ExpandBrowsersTabs`: Shows all tabs as separate windows. Includes Chrome, Edge, Firefox, Windows Terminal, Windows Explorer and Notepad++
 * `GoToWindow.Plugins.ExplorerExtensions`: Show the full path of explorer windows instead of just the folder name. If a valid path is written, you can also open Windows Explorer with it.
+* `GoToWindow.Plugins.InstalledApps`: Lists the applications of the Start menu after the opened windows, to launch them. You can disable it in the Settings, under the Plugins tab.
 
 ### Installing Additional Plug-ins
 

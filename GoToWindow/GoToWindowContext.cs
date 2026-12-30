@@ -1,9 +1,11 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using GoToWindow.Api;
+using GoToWindow.Extensibility;
 using GoToWindow.Properties;
 using GoToWindow.Themes;
 using GoToWindow.ViewModels;
@@ -53,6 +55,27 @@ namespace GoToWindow
 			WmiProcessWatcher.Start();
 
 			PluginsContainer = GoToWindowPluginsContainer.LoadPlugins();
+
+			if (PluginsContainer != null)
+				Preload(PluginsContainer.Plugins);
+		}
+
+		private static void Preload(IEnumerable<IGoToWindowPlugin> plugins)
+		{
+			foreach (var plugin in plugins.OfType<IPreloadedPlugin>())
+			{
+				if (Settings.Default.DisabledPlugins?.Contains(plugin.Id) == true)
+					continue;
+
+				try
+				{
+					plugin.Preload();
+				}
+				catch (Exception exc)
+				{
+					Log.Error($"Could not preload plugin '{plugin.Title}'", exc);
+				}
+			}
 		}
 
 		public void Show()
@@ -253,7 +276,9 @@ namespace GoToWindow
 
 		private void _mainViewModel_Close(object sender, CloseEventArgs e)
 		{
-			Application.Current.Dispatcher.InvokeAsync(() => Hide(false, e.Requested, sender as MainWindow), DispatcherPriority.Input);
+			// Not sent by the window when using a number
+			var target = sender as MainWindow ?? _mainWindow;
+			Application.Current.Dispatcher.InvokeAsync(() => Hide(false, e.Requested, target), DispatcherPriority.Input);
 		}
 
 		public void Dispose()

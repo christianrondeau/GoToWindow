@@ -10,5 +10,7 @@
     <ProjectReference Include="..\GoToWindow.Api\GoToWindow.Api.csproj" />
     <ProjectReference Include="..\GoToWindow.FakeApp\GoToWindow.FakeApp.csproj" />
     <ProjectReference Include="..\GoToWindow.Plugins.ExpandBrowsersTabs\GoToWindow.Plugins.ExpandBrowsersTabs.csproj" />
+    <ProjectReference Include="..\GoToWindow.Plugins.InstalledApps\GoToWindow.Plugins.InstalledApps.csproj" />
+    <ProjectReference Include="..\GoToWindow\GoToWindow.csproj" />
   </ItemGroup>
 </Project>

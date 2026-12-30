@@ -108,6 +108,14 @@ If your search result does not extend `SearchResultBase`, it must implement `INo
         }
     }
 
+### Ordering entries
+
+Implement `IRankedSearchResult` to show the best matches first, usually with `SearchHelper.GetRank(searchQuery, Process, Title)`. Entries that do not implement it stay where they are in the list.
+
+### Loading in advance
+
+`BuildList` is called every time the list is opened, so it must be fast. If your plugin needs time to get ready, implement `IPreloadedPlugin`: `Preload` is called when GoToWindow starts, and should do its work in the background.
+
 ### Closing entries
 
 Implement `IClosableSearchResult` to let users close your entries with `Ctrl` + `W`. Return `true` from `Close` once closed, to remove the entry from the list.

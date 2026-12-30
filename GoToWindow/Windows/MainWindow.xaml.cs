@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -21,6 +22,7 @@ namespace GoToWindow.Windows
 
 		private bool _releasedControlKey;
 		private bool _closeOnControlKeyUp;
+		private bool _isClosed;
 
 		/// <summary>
 		/// Applications take the focus when one of their tabs is closed, this should not close the list
@@ -32,6 +34,12 @@ namespace GoToWindow.Windows
 		public MainWindow()
 		{
 			InitializeComponent();
+		}
+
+		protected override void OnClosed(EventArgs e)
+		{
+			_isClosed = true;
+			base.OnClosed(e);
 		}
 
 		public void ShortcutAgain()
@@ -77,10 +85,10 @@ namespace GoToWindow.Windows
 			if (ViewModel.Windows.View == null)
 				return;
 
-			ApplyFilter(SearchTextBox.Text);
+			WindowsListView.SelectedItem = ViewModel.ApplySearch(SearchTextBox.Text, WindowsListView.SelectedItem as ISearchResult);
 
-			if (WindowsListView.SelectedIndex == -1 && WindowsListView.Items.Count > 0)
-				WindowsListView.SelectedIndex = 0;
+			if (WindowsListView.SelectedItem != null)
+				WindowsListView.ScrollIntoView(WindowsListView.SelectedItem);
 		}
 
 		public void DataReady()
@@ -88,24 +96,19 @@ namespace GoToWindow.Windows
 			_releasedControlKey = false;
 			_closeOnControlKeyUp = false;
 
-			ApplyFilter("");
+			var bestEntry = ViewModel.ApplySearch(SearchTextBox.Text, null);
 
-			if (WindowsListView.Items.Count > 1)
-				WindowsListView.SelectedIndex = 1;
-			else if (WindowsListView.Items.Count > 0)
-				WindowsListView.SelectedIndex = 0;
-		}
+			// Something was typed while the list was loading
+			if (SearchTextBox.Text != "")
+			{
+				WindowsListView.SelectedItem = bestEntry;
+				return;
+			}
 
-		private void ApplyFilter(string searchQuery)
-		{
-			if (ViewModel.Windows.View == null) return;
+			WindowsListView.SelectedIndex = SearchResultsOrder.GetPreviousWindowIndex(WindowsListView.Items.Cast<ISearchResult>().ToArray());
 
-			ViewModel.Windows.View.Filter = item => SearchFilter((ISearchResult)item, searchQuery);
-		}
-
-		private static bool SearchFilter(ISearchResult window, string text)
-		{
-			return window.IsShown(text);
+			if (WindowsListView.SelectedItem != null)
+				WindowsListView.ScrollIntoView(WindowsListView.SelectedItem);
 		}
 
 		private void SearchBox_MouseDown(object sender, MouseButtonEventArgs e)
@@ -174,7 +177,10 @@ namespace GoToWindow.Windows
 
 			try
 			{
-				var closed = await Task.Run(entry.Close);
+				var closed = await CloseEntry(entry);
+
+				if (_isClosed)
+					return;
 
 				if (closed)
 					RemoveEntry(entry);
@@ -182,7 +188,7 @@ namespace GoToWindow.Windows
 				// The focus can be lost a little later
 				await Task.Delay(100);
 
-				if (IsActive)
+				if (_isClosed || IsActive)
 					return;
 
 				if (closed)
@@ -198,11 +204,24 @@ namespace GoToWindow.Windows
 			}
 			catch (Exception exc)
 			{
-				Log.Error("Could not close the selected entry", exc);
+				Log.Error("Could not update the list after closing an entry", exc);
 			}
 			finally
 			{
 				IsClosingEntry = false;
+			}
+		}
+
+		private static async Task<bool> CloseEntry(IClosableSearchResult entry)
+		{
+			try
+			{
+				return await Task.Run(entry.Close);
+			}
+			catch (Exception exc)
+			{
+				Log.Error("Could not close the selected entry", exc);
+				return false;
 			}
 		}
 

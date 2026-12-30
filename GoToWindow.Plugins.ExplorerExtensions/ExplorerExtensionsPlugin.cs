@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.Composition;
+using System.Linq;
 using GoToWindow.Extensibility;
 using GoToWindow.Extensibility.ViewModel;
 using GoToWindow.Plugins.ExplorerExtensions.ViewModel;
@@ -12,7 +13,7 @@ namespace GoToWindow.Plugins.ExplorerExtensions
 	public class ExplorerExtensionsPlugin : IGoToWindowPlugin
 	{
 		private static readonly ILog Log = LogManager.GetLogger(typeof(ExplorerExtensionsPlugin).Assembly, "GoToWindow");
-		private Dictionary<IntPtr, string> _explorerWindows;
+		private List<ExplorerFolder> _explorerWindows;
 
 		public string Id => "GoToWindow.ExplorerExtensions";
 
@@ -27,7 +28,7 @@ namespace GoToWindow.Plugins.ExplorerExtensions
 				var result = list[i];
 				var window = result as IWindowSearchResult;
 
-				if (window == null || window.ProcessName != "explorer") continue;
+				if (window == null || !string.Equals(window.ProcessName, "explorer", StringComparison.OrdinalIgnoreCase)) continue;
 
 				list[i] = ProcessExplorerWindow(window);
 			}
@@ -42,7 +43,7 @@ namespace GoToWindow.Plugins.ExplorerExtensions
 			if (_explorerWindows != null)
 				return;
 
-			_explorerWindows = new Dictionary<IntPtr, string>();
+			_explorerWindows = new List<ExplorerFolder>();
 
 			// Late bound, because COM references are not supported by dotnet build
 			dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application", true));
@@ -56,8 +57,7 @@ namespace GoToWindow.Plugins.ExplorerExtensions
 
 					if (explorer == null) continue; // Closed since we got the list
 
-					// Explorer tabs share the same window handle: keep the first one
-					_explorerWindows.TryAdd(new IntPtr((long)explorer.HWND), (string)explorer.LocationURL);
+					_explorerWindows.Add(new ExplorerFolder(new IntPtr((long)explorer.HWND), (string)explorer.LocationName, (string)explorer.LocationURL));
 				}
 				catch (Exception exc)
 				{
@@ -67,14 +67,35 @@ namespace GoToWindow.Plugins.ExplorerExtensions
 			}
 		}
 
+		/// <summary>
+		/// Explorer tabs share the same window, and only its title tells which one is active
+		/// </summary>
+		private string GetActiveLocation(IWindowSearchResult window)
+		{
+			var folders = _explorerWindows.Where(folder => folder.HWnd == window.HWnd).ToArray();
+
+			if (folders.Length > 1)
+			{
+				var matches = folders
+					.Where(folder => !string.IsNullOrEmpty(folder.Name) && window.Title?.StartsWith(folder.Name, StringComparison.CurrentCulture) == true)
+					.ToArray();
+
+				var longestName = matches.Select(folder => folder.Name.Length).DefaultIfEmpty().Max();
+				folders = matches.Where(folder => folder.Name.Length == longestName).ToArray();
+			}
+
+			return folders.Length == 1 ? folders[0].Url : null;
+		}
+
+		private record ExplorerFolder(IntPtr HWnd, string Name, string Url);
+
 		private IWindowSearchResult ProcessExplorerWindow(IWindowSearchResult window)
 		{
 			try
 			{
 				UpdateExplorerWindows();
 
-				if (!_explorerWindows.TryGetValue(window.HWnd, out var locationUrl))
-					return window;
+				var locationUrl = GetActiveLocation(window);
 
 				if (string.IsNullOrEmpty(locationUrl) || !Uri.IsWellFormedUriString(locationUrl, UriKind.Absolute))
 					return window;

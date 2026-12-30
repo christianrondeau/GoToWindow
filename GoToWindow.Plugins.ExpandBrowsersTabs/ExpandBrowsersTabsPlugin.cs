@@ -77,10 +77,20 @@ namespace GoToWindow.Plugins.ExpandBrowsersTabs
 
 				var task = Task.Factory.StartNew(() => tabs = finder.GetTabsOfWindow(item.HWnd).ToArray(), token);
 
-				if (!task.Wait(TimeoutMilliseconds, token))
+				try
 				{
-					item.SetError("* Error: Timeout trying to get tabs");
-					Log.WarnFormat("Timeout trying to get tabs for '{0}'", browserName);
+					if (!task.Wait(TimeoutMilliseconds, token))
+					{
+						item.SetError("* Error: Timeout trying to get tabs");
+						Log.WarnFormat("Timeout trying to get tabs for '{0}'", browserName);
+						continue;
+					}
+				}
+				catch (AggregateException exc)
+				{
+					// The window may be closing, this should not affect the others
+					item.SetError("* Error: Could not get tabs");
+					Log.Warn($"Could not get tabs for '{browserName}'", exc);
 					continue;
 				}
 

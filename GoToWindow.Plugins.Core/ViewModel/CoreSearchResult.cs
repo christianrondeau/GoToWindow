@@ -9,7 +9,7 @@ using GoToWindow.Plugins.Core.Utils;
 
 namespace GoToWindow.Plugins.Core.ViewModel
 {
-	public class CoreSearchResult : SearchResultBase, IWindowSearchResult, IClosableSearchResult
+	public class CoreSearchResult : SearchResultBase, IWindowSearchResult, IClosableSearchResult, IRankedSearchResult
 	{
 		private const int MaxCloseMilliseconds = 1000;
 
@@ -53,6 +53,11 @@ namespace GoToWindow.Plugins.Core.ViewModel
 		public bool IsShown(string searchQuery)
 		{
 			return IsShown(searchQuery, ProcessName, Title);
+		}
+
+		public int GetRank(string searchQuery)
+		{
+			return SearchHelper.GetRank(searchQuery, ProcessName, Title);
 		}
 
 		public void SetError(string message)

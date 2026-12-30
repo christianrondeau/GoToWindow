@@ -4,7 +4,7 @@ using GoToWindow.Extensibility.ViewModel;
 
 namespace GoToWindow.Plugins.ExplorerExtensions.ViewModel
 {
-	public class ExplorerWindowSearchResult : SearchResultBase, IWindowSearchResult, IClosableSearchResult
+	public class ExplorerWindowSearchResult : SearchResultBase, IWindowSearchResult, IClosableSearchResult, IRankedSearchResult
 	{
 		private readonly IWindowSearchResult _window;
 
@@ -20,6 +20,11 @@ namespace GoToWindow.Plugins.ExplorerExtensions.ViewModel
 		public bool IsShown(string searchQuery)
 		{
 			return IsShown(searchQuery, ProcessName, Title);
+		}
+
+		public int GetRank(string searchQuery)
+		{
+			return SearchHelper.GetRank(searchQuery, ProcessName, Title);
 		}
 
 		public ExplorerWindowSearchResult(IWindowSearchResult window, string path)

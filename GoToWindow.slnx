@@ -17,4 +17,5 @@
   <Project Path="GoToWindow.Plugins.Debug/GoToWindow.Plugins.Debug.csproj" />
   <Project Path="GoToWindow.Plugins.ExpandBrowsersTabs/GoToWindow.Plugins.ExpandBrowsersTabs.csproj" />
   <Project Path="GoToWindow.Plugins.ExplorerExtensions/GoToWindow.Plugins.ExplorerExtensions.csproj" />
+  <Project Path="GoToWindow.Plugins.InstalledApps/GoToWindow.Plugins.InstalledApps.csproj" />
 </Solution>

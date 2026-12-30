@@ -1,5 +1,6 @@
 using System;
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace GoToWindow.Api
 {
@@ -11,6 +12,7 @@ namespace GoToWindow.Api
 		private const long WS_EX_APPWINDOW = 0x00040000;
 		private const long WS_EX_NOACTIVATE = 0x08000000;
 		private const uint GA_ROOT = 2;
+		private const int DWMWA_CLOAKED = 14;
 		// ReSharper restore InconsistentNaming
 
 		[DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
@@ -18,6 +20,12 @@ namespace GoToWindow.Api
 
 		[DllImport("user32.dll")]
 		private static extern IntPtr GetAncestor(IntPtr hWnd, uint flags);
+
+		[DllImport("user32.dll", CharSet = CharSet.Unicode)]
+		private static extern int GetClassName(IntPtr hWnd, StringBuilder className, int maxLength);
+
+		[DllImport("dwmapi.dll")]
+		private static extern int DwmGetWindowAttribute(IntPtr hWnd, int attribute, out int value, int size);
 
 		/// <summary>
 		/// Windows 10 apps are listed using a child window
@@ -39,6 +47,19 @@ namespace GoToWindow.Api
 		public static bool IsNeverActivated(IntPtr hWnd)
 		{
 			return (GetExtendedStyle(hWnd) & (WS_EX_NOACTIVATE | WS_EX_APPWINDOW)) == WS_EX_NOACTIVATE;
+		}
+
+		/// <summary>
+		/// The windows of closed Microsoft Store apps stay visible for a while, but are not displayed
+		/// </summary>
+		public static bool IsHiddenStoreApp(IntPtr hWnd)
+		{
+			var className = new StringBuilder(64);
+			GetClassName(hWnd, className, className.Capacity);
+
+			return className.ToString() == "ApplicationFrameWindow"
+				&& DwmGetWindowAttribute(hWnd, DWMWA_CLOAKED, out var cloaked, sizeof(int)) == 0
+				&& cloaked != 0;
 		}
 
 		private static long GetExtendedStyle(IntPtr hWnd)

@@ -2,7 +2,6 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.IO;
 using System.Management;
 
 namespace GoToWindow.Api
@@ -27,7 +26,7 @@ namespace GoToWindow.Api
 			{
 				_map = new ConcurrentDictionary<uint, string>();
 
-				_processStartedWatcher = new ManagementEventWatcher("SELECT ProcessID, ProcessName FROM Win32_ProcessStartTrace");
+				_processStartedWatcher = new ManagementEventWatcher("SELECT ProcessID FROM Win32_ProcessStartTrace");
 				_processStartedWatcher.EventArrived += ProcessStarted;
 				_processStartedWatcher.Start();
 
@@ -44,13 +43,10 @@ namespace GoToWindow.Api
 
 		private static void ProcessStarted(object sender, EventArrivedEventArgs e)
 		{
-			var processName = (string)e.NewEvent["ProcessName"];
 			var processId = (uint)e.NewEvent["ProcessId"];
 
-			if (string.IsNullOrEmpty(processName))
-				return;
-
-			_map[processId] = Path.GetFileNameWithoutExtension(processName);
+			// Ids are reused. The name of the event is not used, because it is cut after 14 characters.
+			_map.Remove(processId);
 		}
 
 		private static void ProcessStopped(object sender, EventArrivedEventArgs e)

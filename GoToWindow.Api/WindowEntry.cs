@@ -21,6 +21,8 @@ namespace GoToWindow.Api
 		public bool IsTopmost { get; set; }
 		public string ProcessName { get; set; }
 
+		private IntPtr _closingWindow;
+
 		public bool Focus()
 		{
 			return WindowToForeground.ForceWindowToForeground(HWnd);
@@ -32,12 +34,13 @@ namespace GoToWindow.Api
 		/// <returns>False when Windows does not allow it, e.g. because only the other application runs as an administrator</returns>
 		public bool Close()
 		{
-			return PostMessage(WindowStyles.GetRootWindow(HWnd), WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
+			_closingWindow = WindowStyles.GetRootWindow(HWnd);
+			return PostMessage(_closingWindow, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
 		}
 
 		public bool IsOpen()
 		{
-			return IsWindowVisible(HWnd);
+			return IsWindowVisible(HWnd) && !WindowStyles.IsHiddenStoreApp(_closingWindow);
 		}
 
 		public bool IsForeground()
