@@ -12,7 +12,7 @@ namespace GoToWindow.Plugins.ExpandBrowsersTabs.Browsers
 	/// </summary>
 	public class BrowserTabsFinder : UIAutomationTabsFinderBase, ITabsFinder
 	{
-		public IEnumerable<ITab> GetTabsOfWindow(IntPtr hWnd)
+		public virtual IEnumerable<ITab> GetTabsOfWindow(IntPtr hWnd)
 		{
 			var tabs = new List<ITab>();
 

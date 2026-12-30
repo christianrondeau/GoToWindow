@@ -1,10 +1,13 @@
 ﻿using System;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media;
 using GoToWindow.Api;
 using GoToWindow.Extensibility;
+using GoToWindow.Extensibility.ViewModel;
 using GoToWindow.Properties;
 using GoToWindow.Updates;
 using GoToWindow.ViewModels;
@@ -16,10 +19,13 @@ namespace GoToWindow.Windows
 	{
 		private static readonly ILog Log = LogManager.GetLogger(typeof(MainWindow).Assembly, "GoToWindow");
 
-		private const int PageCount = 4;
-
 		private bool _releasedControlKey;
 		private bool _closeOnControlKeyUp;
+
+		/// <summary>
+		/// Applications take the focus when one of their tabs is closed, this should not close the list
+		/// </summary>
+		public bool IsClosingEntry { get; private set; }
 
 		private MainViewModel ViewModel => (MainViewModel)DataContext;
 
@@ -125,11 +131,11 @@ namespace GoToWindow.Windows
 					break;
 
 				case Key.PageDown:
-					ScrollToNextWindowEntry(PageCount);
+					ScrollToNextWindowEntry(GetVisibleEntriesCount());
 					break;
 
 				case Key.PageUp:
-					ScrollToPreviousWindowEntry(PageCount);
+					ScrollToPreviousWindowEntry(GetVisibleEntriesCount());
 					break;
 
 				default:
@@ -137,6 +143,78 @@ namespace GoToWindow.Windows
 			}
 
 			e.Handled = true;
+		}
+
+		private int GetVisibleEntriesCount()
+		{
+			// The list scrolls by entry, so its height is a number of entries
+			var scrollViewer = FindScrollViewer(WindowsListView);
+			return Math.Max(1, (int)(scrollViewer?.ViewportHeight ?? 1));
+		}
+
+		private static ScrollViewer FindScrollViewer(DependencyObject parent)
+		{
+			for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+			{
+				var child = VisualTreeHelper.GetChild(parent, i);
+				var scrollViewer = child as ScrollViewer ?? FindScrollViewer(child);
+
+				if (scrollViewer != null)
+					return scrollViewer;
+			}
+
+			return null;
+		}
+
+		private async void CloseSelectedWindowEntry()
+		{
+			if (IsClosingEntry || !(WindowsListView.SelectedItem is IClosableSearchResult entry)) return;
+
+			IsClosingEntry = true;
+
+			try
+			{
+				var closed = await Task.Run(entry.Close);
+
+				if (closed)
+					RemoveEntry(entry);
+
+				// The focus can be lost a little later
+				await Task.Delay(100);
+
+				if (IsActive)
+					return;
+
+				if (closed)
+				{
+					WindowToForeground.ForceWindowToForeground(new WindowInteropHelper(this).Handle);
+					SetFocus();
+				}
+				else
+				{
+					// The application is probably asking for a confirmation
+					ViewModel.AskClose(this, false);
+				}
+			}
+			catch (Exception exc)
+			{
+				Log.Error("Could not close the selected entry", exc);
+			}
+			finally
+			{
+				IsClosingEntry = false;
+			}
+		}
+
+		private void RemoveEntry(ISearchResult entry)
+		{
+			var index = WindowsListView.Items.IndexOf(entry);
+			var wasSelected = ReferenceEquals(WindowsListView.SelectedItem, entry);
+
+			ViewModel.Remove(entry);
+
+			if (wasSelected)
+				WindowsListView.SelectedIndex = Math.Min(index, WindowsListView.Items.Count - 1);
 		}
 
 		private void ScrollToPreviousWindowEntry(int count)
@@ -200,17 +278,33 @@ namespace GoToWindow.Windows
 
 		private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
 		{
-			if (e.Key == Key.LeftCtrl)
-				ViewModel.IsRowIndexVisible = true;
+			UpdateRowIndexVisibility();
+
+			if (e.Key == Key.W && Keyboard.Modifiers == ModifierKeys.Control)
+			{
+				// Keeping the keys pressed would close all windows
+				if (!e.IsRepeat)
+					CloseSelectedWindowEntry();
+
+				e.Handled = true;
+			}
 
 			if (e.Key == Key.Escape)
 				ViewModel.AskClose(this, true);
 		}
 
+		private void UpdateRowIndexVisibility()
+		{
+			ViewModel.IsRowIndexVisible = Settings.Default.AlwaysShowRowIndex || Keyboard.IsKeyDown(Key.LeftCtrl) || Keyboard.IsKeyDown(Key.LeftAlt);
+		}
+
 		private void Window_PreviewKeyUp(object sender, KeyEventArgs e)
 		{
-			if (e.Key == Key.LeftCtrl)
-				ViewModel.IsRowIndexVisible = false;
+			UpdateRowIndexVisibility();
+
+			// Otherwise the window menu would get the next key
+			if (e.Key == Key.System && e.SystemKey == Key.LeftAlt)
+				e.Handled = true;
 
 			var controlVirtualKeyCode = KeyboardShortcut.FromString(Settings.Default.OpenShortcut).ControlVirtualKeyCode;
 			if (KeyInterop.VirtualKeyFromKey(e.Key) != controlVirtualKeyCode && (e.Key != Key.System || e.SystemKey != Key.LeftAlt)) 

@@ -25,7 +25,13 @@
             <p>If no opened window is found for your query, press <code>Enter</code> to search directly in the Windows Search charm.</p>
         </li>
         <li>
-            <p>Press <code>Ctrl</code> + <code>Number (1 - 9)</code> to directly open the application at the selected index from the list.</p>
+            <p>Press <code>Ctrl</code> or <code>Alt</code> + <code>Number (1 - 9)</code> to directly open the application at the selected index from the list.</p>
+        </li>
+        <li>
+            <p>Press <code>Page Up</code> and <code>Page Down</code> to move by a whole page.</p>
+        </li>
+        <li>
+            <p>Press <code>Ctrl</code> + <code>W</code> to close the selected window or tab. The list stays open.</p>
         </li>
         <li>
             <p>Press <code>Escape</code> to close the window.</p>
@@ -37,7 +43,7 @@
             <p>To use GoToWindow within an application that runs with elevated privileges (Run as Administrator), GoToWindow must also run with elevated privileges, otherwise the native <code>Win</code> + <code>Tab</code> will show up.</p>
         </li>
         <li>
-            <p>By default, GoToWindow expands the tabs of web browsers and Windows Terminal. This slows down display a little bit. You can disable it in the Settings, under the Plugins tab.</p>
+            <p>By default, GoToWindow expands the tabs of web browsers, Windows Terminal and Windows Explorer. This slows down display a little bit. You can disable it in the Settings, under the Plugins tab.</p>
         </li>
         <li>
             <p>Windows 10 and 11 are supported, but there's a few glitches (icons and process name not showing up, some closed apps still showing up...)</p>
@@ -56,7 +62,7 @@
     <h3>Built-in Plugins</h3>
     <ul>
         <li><code>GoToWindow.Plugins.Core</code>: Loads the core windows list, as shown by the native <code>Win</code> + <code>Tab</code> screen. Also allows launching the Windows Search if no window fit.</li>
-        <li><code>GoToWindow.Plugins.ExpandBrowsersTabs</code>: Expands browser and terminal windows, and shows all tabs as separate windows. Includes Chrome, Edge, Firefox, Windows Terminal and Notepad++</li>
+        <li><code>GoToWindow.Plugins.ExpandBrowsersTabs</code>: Shows all tabs as separate windows. Includes Chrome, Edge, Firefox, Windows Terminal, Windows Explorer and Notepad++</li>
         <li><code>GoToWindow.Plugins.ExplorerExtensions</code>: Show the full path of explorer windows instead of just the folder name. If a valid path is written, you can also open Windows Explorer with it.</li>
     </ul>
     <h3>Installing Additional Plug-ins</h3>

@@ -4,7 +4,7 @@ using GoToWindow.Extensibility.ViewModel;
 
 namespace GoToWindow.Plugins.ExplorerExtensions.ViewModel
 {
-	public class ExplorerWindowSearchResult : SearchResultBase, IWindowSearchResult
+	public class ExplorerWindowSearchResult : SearchResultBase, IWindowSearchResult, IClosableSearchResult
 	{
 		private readonly IWindowSearchResult _window;
 
@@ -32,6 +32,13 @@ namespace GoToWindow.Plugins.ExplorerExtensions.ViewModel
 		public void Select()
 		{
 			_window.Select();
+		}
+
+		public bool Close()
+		{
+			var closed = (_window as IClosableSearchResult)?.Close() ?? false;
+			OnPropertyChanged("Error");
+			return closed;
 		}
 
 		public void SetError(string message)

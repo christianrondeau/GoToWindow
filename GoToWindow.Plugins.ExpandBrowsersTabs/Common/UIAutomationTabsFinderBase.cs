@@ -5,7 +5,7 @@ namespace GoToWindow.Plugins.ExpandBrowsersTabs.Common
 	// ReSharper disable once InconsistentNaming
 	public abstract class UIAutomationTabsFinderBase
 	{
-		public bool CanGetTabsOfWindow(IWindowSearchResult item, out string errorMessage)
+		public virtual bool CanGetTabsOfWindow(IWindowSearchResult item, out string errorMessage)
 		{
 			if (!item.IsVisible)
 			{

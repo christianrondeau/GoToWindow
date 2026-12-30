@@ -9,3 +9,7 @@ $packageArgs = @{
 }
 
 Install-ChocolateyPackage @packageArgs
+
+# Silent installations do not start the application. Using explorer, so it does not run as an administrator like Chocolatey.
+$executable = Join-Path $env:LOCALAPPDATA 'GoToWindow\current\GoToWindow.exe'
+if (Test-Path $executable) { Start-Process explorer.exe "`"$executable`"" }

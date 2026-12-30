@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using log4net;
@@ -55,6 +56,11 @@ namespace GoToWindow.Api
 		[DllImport("dwmapi.dll")]
 		private static extern int DwmGetWindowAttribute(IntPtr hWnd, int dwAttribute, out int pvAttribute, int cbAttribute);
 
+		/// <summary>
+		/// The window that had the focus before GoToWindow, which is always listed first
+		/// </summary>
+		public static IntPtr ActiveWindow { get; set; }
+
 		public static WindowsList Load()
 		{
 			var lShellWindow = GetShellWindow();
@@ -67,7 +73,18 @@ namespace GoToWindow.Api
 				return true;
 			}, 0);
 
-			return new WindowsList(windows);
+			return new WindowsList(Sort(windows));
+		}
+
+		/// <summary>
+		/// Windows are enumerated from top to bottom, which is also the order in which they were last used,
+		/// except for the windows that are always on top: they would always be before the previous window.
+		/// </summary>
+		private static List<IWindowEntry> Sort(IEnumerable<IWindowEntry> windows)
+		{
+			return windows
+				.OrderBy(window => WindowStyles.GetRootWindow(window.HWnd) == ActiveWindow ? 0 : window.IsTopmost ? 2 : 1)
+				.ToList();
 		}
 
 		private static void InspectPotentialWindow(IntPtr hWnd, IntPtr lShellWindow, int currentProcessId, ICollection<IWindowEntry> windows)
@@ -240,6 +257,9 @@ namespace GoToWindow.Api
 		private static bool HWndEligibleForActivation(IntPtr hWnd, IntPtr lShellWindow)
 		{
 			if (hWnd == lShellWindow)
+				return false;
+
+			if (WindowStyles.IsNeverActivated(hWnd))
 				return false;
 
 			var root = GetAncestor(hWnd, GetAncestorFlags.GetRootOwner);

@@ -66,6 +66,8 @@ namespace GoToWindow
 					return;
 				}
 
+				WindowsListFactory.ActiveWindow = WindowToForeground.GetForegroundWindow();
+
 				Theme.Apply();
 
 				_mainViewModel = new MainViewModel { UpdateAvailable = _updateAvailable };
@@ -132,6 +134,12 @@ namespace GoToWindow
 				if (_mainWindow == null || !ReferenceEquals(_mainWindow, target))
 				{
 					Log.Debug("Ignore hide request because window is already hidden.");
+					return;
+				}
+
+				if (!requested && target.IsClosingEntry)
+				{
+					Log.Debug("Ignoring hide on focus out because an entry is being closed.");
 					return;
 				}
 

@@ -28,7 +28,11 @@ Launch `GoToWindow.exe`. You can also place it in in the Windows Startup menu to
 
 * If no opened window is found for your query, press `Enter` to search directly in the Windows Search charm.
 
-* Press `Ctrl` + `Number (1 - 9)` to directly open the application at the selected index from the list.
+* Press `Ctrl` or `Alt` + `Number (1 - 9)` to directly open the application at the selected index from the list. You can choose to always show the numbers in the Settings.
+
+* Press `Page Up` and `Page Down` to move by a whole page.
+
+* Press `Ctrl` + `W` to close the selected window or tab. The list stays open.
 
 * Press `Escape` to close the window.
 
@@ -38,7 +42,7 @@ Launch `GoToWindow.exe`. You can also place it in in the Windows Startup menu to
 
 * To use GoToWindow within an application that runs with elevated privileges (Run as Administrator), GoToWindow must also run with elevated privileges, otherwise the native `Alt` + `Tab` will show up.
 
-* By default, GoToWindow expands the tabs of web browsers and Windows Terminal. This slows down display a little bit. You can disable it in the Settings, under the Plugins tab.
+* By default, GoToWindow expands the tabs of web browsers, Windows Terminal and Windows Explorer. This slows down display a little bit. You can disable it in the Settings, under the Plugins tab.
 
 * Windows 10 and 11 are supported, but there's a few glitches (icons and process name not showing up, some closed apps still showing up...)
 
@@ -59,7 +63,7 @@ GoToWindow is extensible. Even the core functionality is a plug-in, that can be 
 ### Built-in Plugins
 
 * `GoToWindow.Plugins.Core`: Loads the core windows list, as shown by the native `Alt` + `Tab` screen. Also allows launching the Windows Search if no window fit.
-* `GoToWindow.Plugins.ExpandBrowsersTabs`: Expands browser and terminal windows, and shows all tabs as separate windows. Includes Chrome, Edge, Firefox, Windows Terminal and Notepad++
+* `GoToWindow.Plugins.ExpandBrowsersTabs`: Shows all tabs as separate windows. Includes Chrome, Edge, Firefox, Windows Terminal, Windows Explorer and Notepad++
 * `GoToWindow.Plugins.ExplorerExtensions`: Show the full path of explorer windows instead of just the folder name. If a valid path is written, you can also open Windows Explorer with it.
 
 ### Installing Additional Plug-ins

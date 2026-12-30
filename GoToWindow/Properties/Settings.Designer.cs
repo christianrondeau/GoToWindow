@@ -69,5 +69,17 @@ namespace GoToWindow.Properties {
                 this["KeepOpenOnLostFocus"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool AlwaysShowRowIndex {
+            get {
+                return ((bool)(this["AlwaysShowRowIndex"]));
+            }
+            set {
+                this["AlwaysShowRowIndex"] = value;
+            }
+        }
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Threading;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using GoToWindow.Api;
@@ -8,8 +9,10 @@ using GoToWindow.Plugins.Core.Utils;
 
 namespace GoToWindow.Plugins.Core.ViewModel
 {
-	public class CoreSearchResult : SearchResultBase, IWindowSearchResult
+	public class CoreSearchResult : SearchResultBase, IWindowSearchResult, IClosableSearchResult
 	{
+		private const int MaxCloseMilliseconds = 1000;
+
 		private readonly IWindowEntry _entry;
 		private BitmapFrame _icon;
 
@@ -30,6 +33,21 @@ namespace GoToWindow.Plugins.Core.ViewModel
 		public void Select()
 		{
 			_entry.Focus();
+		}
+
+		public bool Close()
+		{
+			if (!_entry.Close())
+			{
+				SetError("* Error: Windows does not allow closing this window");
+				return false;
+			}
+
+			if (SpinWait.SpinUntil(() => { Thread.Sleep(10); return !_entry.IsOpen(); }, MaxCloseMilliseconds))
+				return true;
+
+			SetError("* Waiting for the application to close this window");
+			return false;
 		}
 
 		public bool IsShown(string searchQuery)

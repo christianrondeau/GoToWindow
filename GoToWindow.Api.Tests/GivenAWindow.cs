@@ -58,7 +58,9 @@ namespace GoToWindow.Api.Tests
 
 		public void Dispose()
 		{
-			Process.Kill();
+			if (!Process.HasExited)
+				Process.Kill();
+
 			Process.Dispose();
 		}
 	}

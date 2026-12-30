@@ -108,6 +108,10 @@ If your search result does not extend `SearchResultBase`, it must implement `INo
         }
     }
 
+### Closing entries
+
+Implement `IClosableSearchResult` to let users close your entries with `Ctrl` + `W`. Return `true` from `Close` once closed, to remove the entry from the list.
+
 ### Dark mode
 
 The existing views follow the Windows light or dark mode. In your own views, use the same colors with `DynamicResource`, e.g. `Foreground="{DynamicResource GoToWindow.SecondaryTextBrush}"`. They are all listed in `GoToWindow/Themes/Light.xaml`.

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Linq;
 using System.Windows.Data;
@@ -101,7 +102,7 @@ namespace GoToWindow.ViewModels
 			SelectedWindowEntry = null;
 			Windows.Source = null;
 			SearchText = "";
-			IsRowIndexVisible = false;
+			IsRowIndexVisible = Properties.Settings.Default.AlwaysShowRowIndex;
 			IsLoading = true;
 		}
 
@@ -120,7 +121,7 @@ namespace GoToWindow.ViewModels
 					}
 				}
 
-				Windows.Source = list.ToArray();
+				Windows.Source = new ObservableCollection<ISearchResult>(list);
 			}
 			catch (Exception exc)
 			{
@@ -137,6 +138,12 @@ namespace GoToWindow.ViewModels
 		public void AskClose(MainWindow window, bool requested)
 		{
 			Close?.Invoke(window, new CloseEventArgs(requested));
+		}
+
+		public void Remove(ISearchResult entry)
+		{
+			if (Windows.Source is ObservableCollection<ISearchResult> list && list.Remove(entry))
+				Windows.View.Refresh(); // Updates the numbers
 		}
 
 		private ISearchResult GetEntryAt(int index)

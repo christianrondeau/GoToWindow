@@ -9,6 +9,7 @@ using GoToWindow.Extensibility.Controls;
 using GoToWindow.Extensibility.ViewModel;
 using GoToWindow.Plugins.ExpandBrowsersTabs.Browsers;
 using GoToWindow.Plugins.ExpandBrowsersTabs.Contracts;
+using GoToWindow.Plugins.ExpandBrowsersTabs.Explorer;
 using GoToWindow.Plugins.ExpandBrowsersTabs.NotepadPlusPlus;
 using GoToWindow.Plugins.ExpandBrowsersTabs.ViewModel;
 using log4net;
@@ -34,6 +35,7 @@ namespace GoToWindow.Plugins.ExpandBrowsersTabs
 			{ "msedge", () => new BrowserTabsFinder() },
 			{ "firefox", () => new BrowserTabsFinder() },
 			{ "WindowsTerminal", () => new BrowserTabsFinder() },
+			{ "explorer", () => new ExplorerTabsFinder() },
 			{ "notepad++", () => new NotepadPlusPlusTabsFinder() }
 		};
 
@@ -62,7 +64,9 @@ namespace GoToWindow.Plugins.ExpandBrowsersTabs
 
 				if (!finder.CanGetTabsOfWindow(item, out string errorMessage))
 				{
-					item.SetError(errorMessage);
+					if (errorMessage != null)
+						item.SetError(errorMessage);
+
 					continue;
 				}
 

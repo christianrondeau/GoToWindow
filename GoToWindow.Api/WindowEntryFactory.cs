@@ -39,7 +39,8 @@ namespace GoToWindow.Api
 				Title = windowTitle,
 				ProcessId = processId,
 				IconHandle = iconHandle,
-				IsVisible = isVisible
+				IsVisible = isVisible,
+				IsTopmost = WindowStyles.IsTopmost(hWnd)
 			};
 		}
 

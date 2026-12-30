@@ -4,5 +4,7 @@
 	{
 		string Title { get; set; }
 		void Select();
+		bool Close();
+		bool IsOpen();
 	}
 }
