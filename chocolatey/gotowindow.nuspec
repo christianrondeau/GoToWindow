@@ -2,7 +2,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
 	<metadata>
 		<id>gotowindow</id>
-		<version>0.8.0</version>
+		<version>0.9.0</version>
 		<packageSourceUrl>https://github.com/christianrondeau/GoToWindow/Chocolatey</packageSourceUrl>
 		<owners>Christian Rondeau</owners>
 		<title>GoToWindow (Install)</title>
@@ -18,7 +18,7 @@
 		<tags>gotowindow app windows alt-tab switcher admin</tags>
 		<summary>A keyboard-maniac alt-tab alternative</summary>
 		<description>No more need for alt-tabbing through dozens of windows, or looking for your windows in the task bar. Simply press Win + Tab + Tab, type a few characters from the window title or process name you want to switch to and press enter. For the keyboard maniacs. (Installs in `%APPDATA%\..\Local\GoToWindow`)</description>
-		<releaseNotes>Migrated to .NET 11 and a new installer. Requires 64-bit Windows 10 or 11. Third-party plugins must be rebuilt. Chrome tabs are listed again, Edge tabs are now listed, and Internet Explorer tabs no longer are. Win+Tab+Tab no longer opens the Windows Task View first. Uses less memory. Follows the Windows dark mode.</releaseNotes>
+		<releaseNotes>Installed applications can be launched from the list. The best search results are shown first, and initials also work (e.g. vsc for Visual Studio Code). Windows Terminal and Windows Explorer tabs are listed. Ctrl+W closes the selected window or tab. Alt+number works like Ctrl+number, and the numbers can always be shown. Page Up and Page Down move by a page. Windows that are always on top are listed last, and overlays are hidden. The previous window is selected even when the current one has several tabs.</releaseNotes>
 	</metadata>
 	<files>
 		<file src="tools\**" target="tools" />
